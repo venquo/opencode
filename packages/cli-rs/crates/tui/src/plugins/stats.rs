@@ -156,7 +156,7 @@ fn poster(read: &dyn Read, stats: &SessionStatsInfo) -> Node {
     let total = number(tokens);
     let mut children = Vec::new();
     let title =
-        vec![bold("opencode / stats", "text.base"), text(dates(stats.range.from, stats.range.to), "text.muted")];
+        vec![bold("cybercode / stats", "text.base"), text(dates(stats.range.from, stats.range.to), "text.muted")];
     let title = if width < 44 { Node::column(title) } else { Node::row(title) };
     children.push(title.justify(Justify::SpaceBetween).layout(full()));
     if !compact {
@@ -253,10 +253,10 @@ fn logo(read: &dyn Read, width: u16, height: u16) -> Node {
     };
     let rows: Vec<Node> = if height < 12 {
         Vec::new()
-    } else if width < 22 {
+    } else if width < 30 {
         GO_RIGHT[1..].iter().map(|right| line(None, Some(right))).collect()
-    } else if width < 44 {
-        LOGO_LEFT[1..]
+    } else if width < 58 {
+        LOGO_LEFT
             .iter()
             .map(|left| line(Some(left), None))
             .chain(LOGO_RIGHT.iter().map(|right| line(None, Some(right))))

@@ -588,7 +588,7 @@ mod tests {
         assert_eq!(
             message(result),
             format!(
-                "Background service at http://127.0.0.1:4097 (pid {pid}) is not responding. Stop it with `opencode service stop`, or pass --server."
+                "Background service at http://127.0.0.1:4097 (pid {pid}) is not responding. Stop it with `cybercode service stop`, or pass --server."
             )
         );
         assert!(kept);

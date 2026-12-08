@@ -50,5 +50,5 @@ function StandaloneLab() {
   )
 }
 
-document.title = "OpenCode Lab"
+document.title = "CyberCode Lab"
 render(StandaloneLab, document.getElementById("lab-root")!)

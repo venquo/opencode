@@ -338,8 +338,8 @@ async function commandListBuilds(page: Page) {
 }
 
 test.describe("location", () => {
-  const root = "C:/OpenCode/Location"
-  const worktree = "C:/OpenCode/Worktrees/location/quiet-falcon"
+  const root = "C:/CyberCode/Location"
+  const worktree = "C:/CyberCode/Worktrees/location/quiet-falcon"
   const trigger = (page: Page) => page.locator('[data-slot="session-location-trigger"]')
 
   const workspace = {

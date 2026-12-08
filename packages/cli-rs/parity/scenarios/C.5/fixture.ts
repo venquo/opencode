@@ -30,8 +30,8 @@ export const integrations = [
   },
   {
     id: "opencode-go",
-    name: "OpenCode Go",
-    methods: [{ type: "key", label: "OpenCode Go key" }],
+    name: "CyberCode Go",
+    methods: [{ type: "key", label: "CyberCode Go key" }],
     connections: [],
   },
   {

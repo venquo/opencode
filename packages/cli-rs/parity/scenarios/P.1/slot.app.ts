@@ -9,7 +9,7 @@ export default defineApp({
     {
       checkpoint: "home",
       until: "slot plugin: home.footer",
-      masks: [HOME_PLACEHOLDER],
+      masks: [{ ...HOME_PLACEHOLDER, y: 15 }],
     },
   ],
 })

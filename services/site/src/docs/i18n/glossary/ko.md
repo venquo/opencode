@@ -1,6 +1,6 @@
 # Korean (ko) glossary and style
 
-OpenCode V2 docs (`src/docs/content/ko/`) and the Console marketing dictionary (`packages/site/src/i18n/ko/` in
+CyberCode V2 docs (`src/docs/content/ko/`) and the Console marketing dictionary (`packages/site/src/i18n/ko/` in
 anomalyco/opencode-console) share these decisions. The English column of the shared `../glossary.md` still applies; this
 file records how Korean renders those rows and the terms the shared file leaves to the language.
 
@@ -111,5 +111,5 @@ file records how Korean renders those rows and the terms the shared file leaves 
 | firewall | 방화벽 | |
 | virtual machine | 가상 머신 | |
 
-Keep in English: OpenCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, MCP, LSP, SDK, CLI, API, TUI, JSON, JSONC,
+Keep in English: CyberCode, Zen, Go, Go Plus, Go Teams, Desktop, Console, MCP, LSP, SDK, CLI, API, TUI, JSON, JSONC,
 YAML, SSE, OAuth, OIDC, SAML, SCIM, SSO, ZDR, harness, ACP, and every provider, model, company, app and tool name.

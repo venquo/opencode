@@ -111,7 +111,7 @@ export const server = {
   "/api/provider": [
     provider("anthropic", "Anthropic"),
     provider("openai", "OpenAI"),
-    provider("opencode", "OpenCode", "opencode"),
+    provider("opencode", "CyberCode", "opencode"),
   ],
   "/api/agent": [
     agent("build", "The default agent", { model: { providerID: "anthropic", id: "claude-sonnet", variant: "high" } }),
@@ -121,8 +121,8 @@ export const server = {
   "/api/integration": [
     {
       id: "opencode",
-      name: "OpenCode Console",
-      methods: [{ id: "device", type: "oauth", label: "Sign in with OpenCode" }],
+      name: "CyberCode Console",
+      methods: [{ id: "device", type: "oauth", label: "Sign in with CyberCode" }],
       connections: [{ type: "credential", id: "cred_1", label: "Acme", method: "oauth" }],
     },
   ],

@@ -76,7 +76,7 @@ struct Catalog {
     marker: Color,
 }
 
-/// `sortModelOptions`: OpenCode Go, then OpenCode, then by provider name, free models first; stable otherwise.
+/// `sortModelOptions`: CyberCode Go, then CyberCode, then by provider name, free models first; stable otherwise.
 fn sort_rows<R: std::borrow::Borrow<Row>>(rows: &mut [R], grouped: bool) {
     rows.sort_by(|a, b| {
         let (a, b) = (a.borrow(), b.borrow());
@@ -313,7 +313,7 @@ impl Catalog {
             recents.iter().filter(|item| !favorites_set.contains(&key(item))).cloned().collect();
         let recent_options = section(&recent_items, "Recent");
 
-        // OpenCode's own free models get their own group at the end of the list instead of joining "OpenCode".
+        // CyberCode's own free models get their own group at the end of the list instead of joining "CyberCode".
         let free_group =
             |model: &ModelInfo| integration.is_none() && model.provider_id.0 == "opencode" && is_free(model);
         let mut rows: Vec<Row> = index
@@ -766,6 +766,17 @@ pub fn install(tui: &Rc<Tui>) {
         .title("Switch model variant")
         .palette_when(opentui::keymap::Condition::when(bind!(local, |local| !local.variants().is_empty())))
         .slash(slash("variants", &["thinking", "effort"])),
+        command("turbo.toggle", |local| {
+            if local.turbo().is_none() {
+                local.toasts.show(
+                    ToastOptions::new(Variant::Info, "Turbo only applies to Sable Flash.").title("Turbo unavailable"),
+                );
+                return;
+            }
+            local.toggle_turbo();
+        })
+        .title("Toggle Turbo")
+        .palette_when(opentui::keymap::Condition::when(bind!(local, |local| local.turbo().is_some()))),
         command("agent.cycle.reverse", |local| local.move_agent(-1)).title("Agent cycle reverse"),
     ];
     let names: Vec<String> = commands.iter().filter_map(|command| command.id.clone()).collect();

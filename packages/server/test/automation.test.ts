@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { Effect } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -10,7 +10,7 @@ import { ServerProcess } from "../src/process"
 import { startServer } from "./fixture/server"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
+  CyberCode.make({
     baseUrl: "http://opencode.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
@@ -211,7 +211,7 @@ it.live("runs due automations in standalone ServerProcess.start without lifecycl
   Effect.gen(function* () {
     const dir = (yield* tmpdirScoped("opencode-automation-serve-")).path
     const server = yield* startServer(dir)
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
 
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: dir } })
@@ -295,7 +295,7 @@ it.live("starts one child for a due automation when two servers share a database
       })
     const [first] = yield* Effect.all([boot(), boot()], { concurrency: 2 })
     const base = `http://127.0.0.1:${"port" in first.address ? first.address.port : 0}`
-    const api = OpenCode.make({
+    const api = CyberCode.make({
       baseUrl: base,
       headers: { authorization: `Basic ${btoa("opencode:secret")}` },
     })

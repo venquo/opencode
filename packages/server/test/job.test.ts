@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { Database } from "@opencode/core/database/database"
 import { Job } from "@opencode/core/job"
 import { Session } from "@opencode/core/session"
@@ -12,7 +12,7 @@ import { it } from "../../core/test/lib/effect"
 import { ServerFetch } from "../src/fetch"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
+  CyberCode.make({
     baseUrl: "http://opencode.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,

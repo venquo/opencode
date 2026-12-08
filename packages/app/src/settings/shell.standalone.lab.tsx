@@ -6,11 +6,11 @@ import { SettingsScreen } from "@/settings/shell"
 import { SettingsSurfaceProvider, type SettingsRootTab } from "@/settings/surface"
 import { LayoutProvider } from "@/shell/state/layout"
 
-// A Go subscription signed in to OpenCode Go, its windows resetting in 2 hours, 4 days and 18 days.
+// A Go subscription signed in to CyberCode Go, its windows resetting in 2 hours, 4 days and 18 days.
 const goIntegration = {
   id: "opencode-go",
-  name: "OpenCode Go",
-  methods: [{ type: "oauth" as const, id: "go", label: "Sign in with OpenCode" }],
+  name: "CyberCode Go",
+  methods: [{ type: "oauth" as const, id: "go", label: "Sign in with CyberCode" }],
   connections: [{ type: "credential" as const, id: "cred_go", method: "oauth" as const, label: "Personal" }],
 }
 
@@ -93,7 +93,7 @@ export const Plugins = {
 
 export const UnavailableServer = { render: () => <SettingsLab tab="providers" locked /> }
 
-/** The Go allowance on the connected OpenCode Go row. */
+/** The Go allowance on the connected CyberCode Go row. */
 export const ProvidersGoUsage = {
   render: () => <SettingsLab tab="providers" usage={goUsage([35, 62, 41])} />,
 }

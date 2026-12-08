@@ -23,10 +23,10 @@ describe("integrationOptions", () => {
         integration({ id: "custom-z", name: "Zebra" }),
         integration({ id: "claude-agent", name: "Claude Agent" }),
         integration({ id: "anthropic", name: "Anthropic" }),
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "opencode", name: "CyberCode Zen" }),
         integration({
           id: "opencode-go",
-          name: "OpenCode Go",
+          name: "CyberCode Go",
           connections: [{ type: "credential", id: "go", label: "Go", method: "key" }],
         }),
       ]).map((item) => item.id),
@@ -42,13 +42,13 @@ describe("integrationOptions", () => {
     ])
   })
 
-  test("hides OpenCode Go until a Go key is saved", () => {
+  test("hides CyberCode Go until a Go key is saved", () => {
     expect(
       integrationOptions([
-        integration({ id: "opencode", name: "OpenCode Zen" }),
+        integration({ id: "opencode", name: "CyberCode Zen" }),
         integration({
           id: "opencode-go",
-          name: "OpenCode Go",
+          name: "CyberCode Go",
           connections: [{ type: "env", name: "OPENCODE_API_KEY" }],
         }),
       ]).map((item) => item.id),

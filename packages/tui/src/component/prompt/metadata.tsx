@@ -12,6 +12,10 @@ export function PromptMetadataRow(props: {
   model: string
   provider: string
   variant?: string
+  /** Whether Turbo applies to the model; unset on other models. */
+  turbo?: boolean
+  onTurbo: () => void
+  onReasoning: () => void
   /** What the workspace's limits leave for the model, once it is running low. */
   limit?: { readonly text: string; readonly danger: boolean }
   muted: boolean
@@ -19,11 +23,14 @@ export function PromptMetadataRow(props: {
   agentAlpha: number
   modelAlpha: number
   variantAlpha: number
+  turboAlpha: number
 }) {
   const theme = useTheme()
   const dimensions = useTerminalDimensions()
   // The row's own width once laid out: beside the session tabs the prompt is narrower than the terminal.
   const [measured, setMeasured] = createSignal<number>()
+  const [reasoningHover, setReasoningHover] = createSignal(false)
+  const [turboHover, setTurboHover] = createSignal(false)
   const layout = createMemo(() => {
     if (props.mode === "shell") return { agent: props.agent ?? "Shell", model: "" }
     return promptMetadataLayout({
@@ -34,6 +41,7 @@ export function PromptMetadataRow(props: {
       model: props.model,
       provider: props.provider,
       variant: props.variant,
+      turbo: props.turbo,
       limit: props.limit?.text,
     })
   })
@@ -82,19 +90,62 @@ export function PromptMetadataRow(props: {
             </Show>
             <Show when={layout().variant}>
               {(variant) => (
-                <>
-                  <text flexShrink={0} fg={fade(theme.text.muted, props.variantAlpha)}>
+                <box
+                  flexDirection="row"
+                  gap={1}
+                  flexShrink={0}
+                  onMouseOver={() => setReasoningHover(true)}
+                  onMouseOut={() => setReasoningHover(false)}
+                  onMouseUp={props.onReasoning}
+                >
+                  <text
+                    flexShrink={0}
+                    fg={fade(reasoningHover() ? theme.text.base : theme.text.muted, props.variantAlpha)}
+                  >
                     ·
                   </text>
                   <text
                     flexShrink={0}
-                    fg={fade(theme.text.feedback.warning.base, props.variantAlpha)}
+                    fg={fade(
+                      reasoningHover() ? theme.text.base : theme.text.feedback.warning.base,
+                      props.variantAlpha,
+                    )}
                     attributes={TextAttributes.BOLD}
                   >
                     {variant()}
                   </text>
-                </>
+                </box>
               )}
+            </Show>
+            <Show when={layout().turbo !== undefined}>
+              <box
+                flexDirection="row"
+                gap={1}
+                flexShrink={0}
+                onMouseOver={() => setTurboHover(true)}
+                onMouseOut={() => setTurboHover(false)}
+                onMouseUp={props.onTurbo}
+              >
+                <text
+                  flexShrink={0}
+                  fg={fade(
+                    layout().turbo ? theme.text.feedback.warning.base : theme.text.muted,
+                    props.turboAlpha,
+                  )}
+                  attributes={layout().turbo ? TextAttributes.BOLD : undefined}
+                >
+                  Turbo
+                </text>
+                <text
+                  flexShrink={0}
+                  fg={fade(
+                    turboHover() ? theme.text.base : layout().turbo ? theme.text.feedback.warning.base : theme.text.muted,
+                    props.turboAlpha,
+                  )}
+                >
+                  {layout().turbo ? "───●" : "●───"}
+                </text>
+              </box>
             </Show>
             <Show when={layout().limit ? props.limit : undefined}>
               {(limit) => (
@@ -125,6 +176,7 @@ type Layout = {
   model: string
   provider?: string
   variant?: string
+  turbo?: boolean
   limit?: string
 }
 
@@ -136,12 +188,13 @@ function promptMetadataLayout(input: {
   model: string
   provider: string
   variant?: string
+  turbo?: boolean
   limit?: string
 }) {
   const agent = input.terminalWidth < 44 ? undefined : input.agent
   const provider = input.terminalWidth < 44 ? "" : input.provider
   const limit = input.limit
-  const selection = { variant: input.variant, limit }
+  const selection = { variant: input.variant, turbo: input.turbo, limit }
   const candidates: Layout[] = [
     { agent, auto: input.auto, model: input.model, provider, ...selection },
     { agent, model: input.model, provider, ...selection },
@@ -151,7 +204,7 @@ function promptMetadataLayout(input: {
   if (fit) return fit
 
   const prefix = agent ? `${agent} · ` : ""
-  const suffix = `${input.variant ? ` · ${input.variant}` : ""}${limit ? `  ${limit}` : ""}`
+  const suffix = `${input.variant ? ` · ${input.variant}` : ""}${input.turbo === undefined ? "" : ` Turbo ${input.turbo ? "───●" : "●───"}`}${limit ? `  ${limit}` : ""}`
   return {
     agent,
     model: Locale.truncateWidth(
@@ -169,6 +222,7 @@ function text(input: Layout) {
     ...(input.model ? [...(input.agent ? ["·"] : []), input.model] : []),
     ...(input.provider ? [input.provider] : []),
     ...(input.variant ? ["·", input.variant] : []),
+    ...(input.turbo === undefined ? [] : ["Turbo", input.turbo ? "───●" : "●───"]),
     ...(input.limit ? [` ${input.limit}`] : []),
   ].join(" ")
 }

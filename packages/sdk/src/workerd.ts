@@ -1,9 +1,9 @@
-export * as OpenCodeWorkerd from "./workerd"
+export * as CyberCodeWorkerd from "./workerd"
 
 import { PromiseSdk } from "./internal/promise"
 import { WorkerdProfile } from "./internal/workerd"
 import type { LogOptions } from "./logging"
-import { OpenCode } from "./opencode"
+import { CyberCode } from "./opencode"
 
 export type {
   Configuration,
@@ -15,8 +15,8 @@ export type {
 
 export interface CreateOptions extends WorkerdProfile.Options {
   readonly log?: LogOptions
-  readonly plugins?: OpenCode.CreateOptions["plugins"]
-  readonly instances?: OpenCode.CreateOptions["instances"]
+  readonly plugins?: CyberCode.CreateOptions["plugins"]
+  readonly instances?: CyberCode.CreateOptions["instances"]
 }
 
 /**
@@ -28,7 +28,7 @@ export interface CreateOptions extends WorkerdProfile.Options {
  */
 export type Hibernation = WorkerdProfile.Hibernation
 
-export type Interface = OpenCode.Interface &
+export type Interface = CyberCode.Interface &
   Hibernation & {
     /**
      * Serves a request from outside the Durable Object, as `ServerWorkerd.create`'s handler does: `/api/*` and the
@@ -57,7 +57,7 @@ export type Interface = OpenCode.Interface &
  * `webSocketClose` and `webSocketError` too, so idle machine links let it
  * hibernate and carry on unchanged when it wakes.
  *
- * Returns the same typed `OpenCode.Interface` as `OpenCode.create` plus
+ * Returns the same typed `CyberCode.Interface` as `CyberCode.create` plus
  * `fetch()` and `alarm()` — typed session operations plus the live
  * `events.subscribe()` stream — served over an in-process fetch transport, so
  * no request leaves the isolate.

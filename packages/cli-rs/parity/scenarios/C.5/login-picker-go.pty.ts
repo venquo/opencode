@@ -1,5 +1,5 @@
-// The integration picker once a Go key is saved: OpenCode Go joins the popular integrations (without one, as in
-// `login-picker`, it stays hidden because OpenCode Go connects through OpenCode), then Escape.
+// The integration picker once a Go key is saved: CyberCode Go joins the popular integrations (without one, as in
+// `login-picker`, it stays hidden because CyberCode Go connects through CyberCode), then Escape.
 import { definePty } from "../../pty/run"
 import { integrationRoutes, integrations, sink } from "./fixture"
 import { escape, first, press } from "./keys"

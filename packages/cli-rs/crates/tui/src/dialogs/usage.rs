@@ -254,7 +254,7 @@ fn build(cx: &Rc<DialogCx>, local: &Rc<Local>) -> View {
         return message(
             cx,
             "Usage",
-            "Sign in to OpenCode Console with /connect to see your workspace's usage limits.",
+            "Sign in to CyberCode Console with /connect to see your workspace's usage limits.",
             true,
         );
     };

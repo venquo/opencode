@@ -1,6 +1,6 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { Effect } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -9,7 +9,7 @@ import { ServerFetch } from "../src/fetch"
 const authorization = `Basic ${btoa("opencode:secret")}`
 
 const client = (handler: (request: Request) => Promise<Response>, headers?: Record<string, string>) =>
-  OpenCode.make({
+  CyberCode.make({
     baseUrl: "http://opencode.local",
     headers,
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {

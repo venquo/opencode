@@ -38,7 +38,7 @@ test("clicking + opens the contextual launcher dropdown in the targeted pane wit
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/PaneAddMenu"
+  const directory = "C:/CyberCode/PaneAddMenu"
   const key = `local\u0000${base64Encode(directory)}/ses_paneaddmenu`
 
   await openSession(page, {
@@ -118,7 +118,7 @@ test("tabs in a narrow side strip shrink to keep their close buttons, and a tab'
   page,
 }) => {
   await page.setViewportSize({ width: 1000, height: 700 })
-  const directory = "C:/OpenCode/NarrowStrip"
+  const directory = "C:/CyberCode/NarrowStrip"
   const key = `local\u0000${base64Encode(directory)}/ses_narrowstrip`
   const files = ["a.md", "a-file-name-long-enough-to-overflow-the-side-strip-by-itself.md", "b.md"]
 
@@ -172,7 +172,7 @@ test("closing side tabs with the mouse keeps the next close button under the poi
 }) => {
   // Wide enough for every tab, narrow enough that they shrink below their titles.
   await page.setViewportSize({ width: 1600, height: 700 })
-  const directory = "C:/OpenCode/CloseWidths"
+  const directory = "C:/CyberCode/CloseWidths"
   const key = `local\u0000${base64Encode(directory)}/ses_closewidths`
   // A short tab before the last one keeps its own width while the long ones fill the strip.
   const files = [...Array.from({ length: 6 }, (_, index) => `notes-file-${index}.md`), "b.md", "notes-file-7.md"]
@@ -237,7 +237,7 @@ test("closing side tabs with the mouse keeps the next close button under the poi
 
 test("a reopened side tab returns to where it closed", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/ReopenPlace"
+  const directory = "C:/CyberCode/ReopenPlace"
   const key = `local\u0000${base64Encode(directory)}/ses_reopenplace`
   const files = ["a.md", "b.md", "c.md"]
 
@@ -274,7 +274,7 @@ test("a session open in a shell tab keeps its side tabs when the layout forgets 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/KeepOpenStrip"
+  const directory = "C:/CyberCode/KeepOpenStrip"
   const key = (session: string) => `local\u0000${base64Encode(directory)}/${session}`
   // Fifty-one sessions whose shell tabs are closed, oldest first, then the one open in a background shell tab.
   const closed = Array.from({ length: 51 }, (_, index) => key(`ses_closed_${String(index).padStart(2, "0")}`))
@@ -341,7 +341,7 @@ test("recently closed list is hidden from the empty side panel while Mod+Shift+T
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/RecentlyClosed"
+  const directory = "C:/CyberCode/RecentlyClosed"
   const key = `local\u0000${base64Encode(directory)}/ses_recentlyclosed`
   const mod = (await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform))) ? "Meta" : "Control"
 
@@ -371,7 +371,7 @@ test("recently closed list is hidden from the empty side panel while Mod+Shift+T
 
 test("Mod+F finds in Markdown and HTML previews with the code view's find bar", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/PreviewFind"
+  const directory = "C:/CyberCode/PreviewFind"
   const key = `local\u0000${base64Encode(directory)}/ses_previewfind`
 
   const files = new Map([

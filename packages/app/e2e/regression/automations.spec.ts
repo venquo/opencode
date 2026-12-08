@@ -6,7 +6,7 @@ import { mockWorkspace } from "../utils/workspace"
 
 test("inspects event and timer automations and manages the selected row", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  const directory = "C:/OpenCode/Atlas"
+  const directory = "C:/CyberCode/Atlas"
   const now = Date.UTC(2026, 10, 17, 9, 10)
 
   const base = {

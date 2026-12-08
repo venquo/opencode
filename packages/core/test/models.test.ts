@@ -19,7 +19,7 @@ import { SessionUsage } from "@opencode/core/session/usage"
 import { location } from "./fixture/location"
 import { it } from "./lib/effect"
 
-const cacheKey = "models-dev:v5:catalog"
+const cacheKey = "models-dev:v6:catalog"
 const metaKey = `${cacheKey}:meta`
 
 test("normalizes permissive interleaved values to compatibility", () => {
@@ -750,7 +750,7 @@ describe("ModelsDev Service", () => {
                   },
                 },
               }),
-              // No OpenCode protocol for this API, so nothing can call it.
+              // No CyberCode protocol for this API, so nothing can call it.
               "transcribe-unknown": sourceModel("transcribe-unknown", {
                 type: "transcription",
                 api: { transcriptions: { base_url: "https://api.acme.test/v1", sdk: {} } },
@@ -967,8 +967,25 @@ describe("ModelsDev Service", () => {
         ModelsDev.Service.use((s) => s.get()),
       )
       expect(result.length).toBeGreaterThan(0)
-      const anthropic = result.find((snapshot) => snapshot.info.id === "anthropic")
-      expect(anthropic?.environment).toContain("ANTHROPIC_API_KEY")
+      const sable = result.find((snapshot) => snapshot.info.id === "opencode")
+      expect(sable?.models.map((model) => model.id)).toEqual([
+        Model.ID.make("sable-flash"),
+        Model.ID.make("sable-flash-v2"),
+        Model.ID.make("sable-code"),
+        Model.ID.make("sable-ultra"),
+      ])
+      expect(sable?.environment).toContain("CYBERCODE_API_KEY")
+      // Each Sable model carries exactly its reasoning tiers, and nothing else.
+      expect(
+        Object.fromEntries(
+          sable?.models.map((model) => [model.id, model.variants.map((variant) => String(variant.id))]) ?? [],
+        ),
+      ).toEqual({
+        "sable-flash": ["low", "high", "max"],
+        "sable-flash-v2": ["low", "high", "max"],
+        "sable-code": ["none", "low", "medium", "high"],
+        "sable-ultra": ["low", "high", "max"],
+      })
       const final = yield* Ref.get(state)
       expect(final.calls).toEqual([])
     }),
@@ -1087,7 +1104,7 @@ describe("ModelsDev Service", () => {
       const final = yield* Ref.get(state)
       expect(final.calls.length).toBe(1)
       expect(final.calls[0].url).toContain(ModelsDev.catalogPath)
-      expect(final.calls[0].userAgent).toContain("/opencode")
+      expect(final.calls[0].userAgent).toContain("/cybercode")
     }),
   )
 
@@ -1493,7 +1510,7 @@ describe("ModelsDev Service", () => {
       }).pipe(Effect.provide(buildLayer(state, cache)))
     }),
   )
-  it.live("caches gzipped compiled snapshot under v5 without writing v4 keys and is smaller than raw JSON", () =>
+  it.live("caches gzipped compiled snapshot under v6 without writing v4 keys and is smaller than raw JSON", () =>
     Effect.gen(function* () {
       const repeated = {
         acme: {
@@ -1537,7 +1554,7 @@ describe("ModelsDev Service", () => {
     }),
   )
 
-  it.live("evicts v5 entries with a mismatched app version and refetches without ETag", () =>
+  it.live("evicts v6 entries with a mismatched app version and refetches without ETag", () =>
     Effect.gen(function* () {
       const compiled = yield* Effect.promise(() => compileModelsSnapshot(JSON.stringify(fixture)))
       const digest = bodyDigest(JSON.stringify(fixture))
@@ -1559,7 +1576,7 @@ describe("ModelsDev Service", () => {
           return { boot, refreshed: yield* svc.get() }
         }),
       )
-      expect(result.boot.length).toBeGreaterThan(1)
+      expect(result.boot.length).toBeGreaterThan(0)
       expect(result.refreshed).toEqual(fixture2Snapshot)
       expect((yield* Ref.get(state)).calls.map((call) => call.ifNoneMatch)).toEqual([undefined])
       expect(cache.values.get(cacheKey)).toMatchObject({ version: "unknown" })

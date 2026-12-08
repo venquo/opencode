@@ -1,4 +1,4 @@
-import type { OpenCodeEvent } from "@opencode/client/promise"
+import type { CyberCodeEvent } from "@opencode/client/promise"
 import { expect, test } from "@playwright/test"
 import { openCommandPalette, paletteSession } from "../utils/command-palette"
 
@@ -11,6 +11,7 @@ test("failed event-driven reads report an error and recover without an unhandled
   const path = `**/api/session/${paletteSession.id}`
   await page.route(path, (route) => route.abort("failed"))
   const requested = page.waitForRequest(path)
+  // SAFETY: a bare `session.viewed` wire event; the fixture shares no field with the type's richer variants.
   await palette.push([
     {
       id: "evt_failed_refresh",
@@ -18,7 +19,7 @@ test("failed event-driven reads report an error and recover without an unhandled
       type: "session.viewed",
       durable: { aggregateID: paletteSession.id, seq: 1, version: 1 },
       data: { sessionID: paletteSession.id, idle: 2 },
-    } as OpenCodeEvent,
+    } as CyberCodeEvent,
   ])
   await requested
   await expect(page.getByText("Request failed", { exact: true })).toBeVisible()
@@ -29,6 +30,7 @@ test("failed event-driven reads report an error and recover without an unhandled
   )
   await palette.input.press("Escape")
   await page.unroute(path)
+  // SAFETY: a bare `session.renamed` wire event; the fixture shares no field with the type's richer variants.
   await palette.push([
     {
       id: "evt_recovered_refresh",
@@ -36,7 +38,7 @@ test("failed event-driven reads report an error and recover without an unhandled
       type: "session.renamed",
       durable: { aggregateID: paletteSession.id, seq: 2, version: 1 },
       data: { sessionID: paletteSession.id, title: "Recovered session" },
-    } as OpenCodeEvent,
+    } as CyberCodeEvent,
   ])
   await expect(page.getByRole("heading", { name: "Recovered session", exact: true })).toBeVisible()
   expect(errors).toEqual([])

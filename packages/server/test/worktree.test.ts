@@ -5,7 +5,7 @@ import { expect, test } from "bun:test"
 import { Effect, Scope } from "effect"
 import { tmpdir } from "../../core/test/fixture/tmpdir"
 import { startServer } from "./fixture/server"
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { initRepo } from "../../core/test/fixture/git"
 
 const live = <A, E>(name: string, body: () => Effect.Effect<A, E, Scope.Scope>, timeout?: number) =>
@@ -20,7 +20,7 @@ live("list and refresh read saved inventory even when its checkout is missing, w
       await initRepo(directory)
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory } })
       const loaded = await api.debug.location.list()
@@ -59,7 +59,7 @@ live("refresh discovers both clones while list alone never discovers external wo
       await $`git remote set-url origin https://github.com/example/clones.git`.cwd(second).quiet()
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: first } })
       const other = await api.session.create({ location: { directory: second } })
@@ -104,7 +104,7 @@ live("remove loads canonical strategies and enforces project ownership", () =>
       await $`git worktree add --detach ${linked} HEAD`.cwd(directory).quiet()
     })
     const server = yield* startServer(path.join(tmp.path, "config"))
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: linked } })
       const foreign = await api.session.create({ location: { directory: other } })
@@ -134,7 +134,7 @@ live(
         await Bun.write(path.join(config, "opencode.json"), JSON.stringify({ worktree: { directory: destination } }))
       })
       const server = yield* startServer(config)
-      const api = OpenCode.make({
+      const api = CyberCode.make({
         baseUrl: server.base,
         headers: { ...server.headers, "x-opencode-directory": encodeURIComponent("/unrelated-missing-directory") },
       })
@@ -184,7 +184,7 @@ live(
         )
       })
       const server = yield* startServer(config)
-      const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+      const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
       yield* Effect.promise(async () => {
         const a = await api.session.create({ location: { directory: nested } })
         const b = await api.session.create({ location: { directory: second } })
@@ -262,7 +262,7 @@ live(
         )
       })
       const server = yield* startServer(path.join(tmp.path, "config"))
-      const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+      const api = CyberCode.make({ baseUrl: server.base, headers: server.headers })
       yield* Effect.promise(async () => {
         const session = await api.session.create({ location: { directory: source } })
         await api.worktree.refresh({ projectID: session.projectID })

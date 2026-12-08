@@ -254,6 +254,8 @@ struct Item {
     queueable: bool,
     destructive: Option<Destructive>,
     action: Action,
+    /// Slash aliases; a row shows the alias the search matched.
+    aliases: Vec<String>,
 }
 
 impl Item {
@@ -269,6 +271,7 @@ impl Item {
             queueable: false,
             destructive: None,
             action,
+            aliases: Vec::new(),
         }
     }
 }
@@ -725,16 +728,23 @@ impl State {
             Mode::Reference => {
                 skill_items(tui, location).into_iter().chain(references).chain(agent_items(tui, location)).collect()
             }
-            _ if self.index.get() == 0 => command_items(tui, location),
+            _ if self.index.get() == 0 => command_items(tui, location, search),
             _ => Vec::new(),
         };
         if search.is_empty() {
             return others.into_iter().chain(files).collect();
         }
         let complete = &tui.prompt.complete;
-        let targets: Vec<(&str, Option<&str>)> = others
+        let aliases: Vec<Option<String>> = others
             .iter()
-            .map(|item| (item.value.as_deref().unwrap_or(&item.display), item.description.as_deref()))
+            .map(|item| (mode == Mode::Command && !item.aliases.is_empty()).then(|| item.aliases.join(" ")))
+            .collect();
+        let targets: Vec<(&str, Option<&str>, Option<&str>)> = others
+            .iter()
+            .zip(&aliases)
+            .map(|(item, aliases)| {
+                (item.value.as_deref().unwrap_or(&item.display), item.description.as_deref(), aliases.as_deref())
+            })
             .collect();
         rank(mode, search, &targets, |index| others[index].path.as_deref().map_or(0.0, |path| complete.score(path)))
             .into_iter()
@@ -1026,26 +1036,34 @@ impl State {
 /// The fuzzy order of options shown as `targets` (their value or display, and description) for `search`,
 /// at most ten (`fuzzysort.go` in the `options` memo). Prefix matches score double, and frecency raises a
 /// path's score.
-fn rank(mode: Mode, search: &str, targets: &[(&str, Option<&str>)], frecency: impl Fn(usize) -> f64) -> Vec<usize> {
+fn rank(
+    mode: Mode,
+    search: &str,
+    targets: &[(&str, Option<&str>, Option<&str>)],
+    frecency: impl Fn(usize) -> f64,
+) -> Vec<usize> {
     let prefix = match mode {
         Mode::Reference => "@",
         Mode::Command => "/",
         Mode::Directory => "",
     };
     let starts = format!("{prefix}{search}");
-    let keys: Vec<&str> = targets.iter().map(|(key, _)| parse::file_line_range(key.trim_end()).0).collect();
-    // Descriptions count for slash commands only; for `@` they surfaced unrelated items.
-    let fields: Vec<[Option<&str>; 2]> = targets
+    let keys: Vec<&str> = targets.iter().map(|(key, _, _)| parse::file_line_range(key.trim_end()).0).collect();
+    // Descriptions and aliases count for slash commands only; for `@` they surfaced unrelated items.
+    let fields: Vec<[Option<&str>; 3]> = targets
         .iter()
         .zip(&keys)
-        .map(|((_, description), key)| [Some(*key), description.filter(|_| mode == Mode::Command)])
+        .map(|((_, description, aliases), key)| [Some(*key), description.filter(|_| mode == Mode::Command), *aliases])
         .collect();
     fuzzy::go_scored(
         parse::file_line_range(search).0,
         &fields,
         |fields| *fields,
         |_, score, index| {
-            let bonus = if keys[index].starts_with(&starts) { 2.0 } else { 1.0 };
+            let named = targets[index]
+                .2
+                .is_some_and(|aliases| aliases.split(' ').any(|alias| alias == search || alias.starts_with(search)));
+            let bonus = if keys[index].starts_with(&starts) || named { 2.0 } else { 1.0 };
             score * bonus * (1.0 + frecency(index))
         },
         if mode == Mode::Reference { 0.5 } else { 0.0 },
@@ -1117,22 +1135,17 @@ fn directory_argument(tui: &Tui, before: &str) -> Option<usize> {
     Some(end + separator)
 }
 
-fn command_items(tui: &Tui, location: &Location) -> Vec<Item> {
+fn command_items(tui: &Tui, location: &Location, search: &str) -> Vec<Item> {
     let mut items: Vec<Item> = tui
         .keymap
         .commands()
         .into_iter()
-        .flat_map(|command| {
-            let Some(slash) = command.slash.clone() else { return Vec::new() };
+        .filter_map(|command| {
+            let slash = command.slash.clone()?;
             let description = command.description.clone().or(command.title.clone());
-            std::iter::once(slash.name.clone())
-                .chain(slash.aliases.clone())
-                .map(|name| {
-                    let action =
-                        if slash.arguments { Action::Slash(name.clone()) } else { Action::Run(command.id.clone()) };
-                    Item { description: description.clone(), ..Item::new(format!("/{name}"), action) }
-                })
-                .collect()
+            let action =
+                if slash.arguments { Action::Slash(slash.name.clone()) } else { Action::Run(command.id.clone()) };
+            Some(Item { description, aliases: slash.aliases.clone(), ..Item::new(format!("/{}", slash.name), action) })
         })
         .collect();
     let server =
@@ -1143,7 +1156,13 @@ fn command_items(tui: &Tui, location: &Location) -> Vec<Item> {
         ..Item::new(format!("/{}", command.name), Action::Slash(command.name.clone()))
     }));
     items.sort_by(|a, b| locale_compare(&a.display, &b.display));
-    let max = items.iter().map(|item| item.display.encode_utf16().count()).max().unwrap_or(0);
+    // Pad for aliases too, since a row shows the alias the search matched.
+    let max = items
+        .iter()
+        .flat_map(|item| std::iter::once(&item.display).chain(&item.aliases))
+        .map(|name| name.encode_utf16().count())
+        .max()
+        .unwrap_or(0);
     if max == 0 {
         return items;
     }
@@ -1151,7 +1170,27 @@ fn command_items(tui: &Tui, location: &Location) -> Vec<Item> {
         let pad = max + 2 - item.display.encode_utf16().count();
         item.display.push_str(&" ".repeat(pad));
     }
+    for item in &mut items {
+        // One row per command: the alias itself only shows when the search named it (or began it).
+        let Some(alias) = matched_alias(search, &item.display, &item.aliases) else { continue };
+        let width = item.display.len();
+        let mut swapped = format!("/{alias}");
+        swapped.push_str(&" ".repeat(width - swapped.len()));
+        item.display = swapped;
+    }
     items
+}
+
+/// `matchedAlias`: the alias the search named, once the search stopped matching the command's own name.
+fn matched_alias<'a>(search: &str, display: &str, aliases: &'a [String]) -> Option<&'a str> {
+    if search.is_empty() || display.starts_with(&format!("/{search}")) {
+        return None;
+    }
+    aliases
+        .iter()
+        .map(String::as_str)
+        .find(|alias| *alias == search)
+        .or_else(|| aliases.iter().map(String::as_str).find(|alias| alias.starts_with(search)))
 }
 
 fn agent_items(tui: &Tui, location: &Location) -> Vec<Item> {
@@ -1338,11 +1377,13 @@ mod tests {
                 "command" => (Mode::Command, "command"),
                 _ => (Mode::Reference, "reference"),
             };
-            let targets: Vec<(&str, Option<&str>)> = fixture["corpus"][key]
+            let targets: Vec<(&str, Option<&str>, Option<&str>)> = fixture["corpus"][key]
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|option| (option["display"].as_str().unwrap(), option["description"].as_str()))
+                .map(|option| {
+                    (option["display"].as_str().unwrap(), option["description"].as_str(), option["aliases"].as_str())
+                })
                 .collect();
             let query = case["query"].as_str().unwrap();
             let expected: Vec<usize> = serde_json::from_value(case["results"].clone()).unwrap();

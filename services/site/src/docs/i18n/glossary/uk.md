@@ -14,7 +14,7 @@
 - Кількість пунктів списків, рядків таблиць і застережень — як в англійському тексті; нічого не додавати й не вилучати.
 - Назви продуктів, моделей, компаній і застосунків — англійською.
 - Англійські UI-підписи в жирному (**Settings › Billing**, **Add credits**, **Personal**) — англійською.
-- OpenCode — «агент для кодування з відкритим кодом»; не додавати «AI» до цієї фрази.
+- CyberCode — «агент для кодування з відкритим кодом»; не додавати «AI» до цієї фрази.
 
 ## Терміни
 
@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | agent | агент | `coding agent` → агент для кодування; `child agent` → дочірній агент |
 | subagent | субагент | |
-| Console (the product) | Console | OpenCode Console — так само; не «консоль». URL, шляхи й жирні UI-підписи — англійською |
+| Console (the product) | Console | CyberCode Console — так само; не «консоль». URL, шляхи й жирні UI-підписи — англійською |
 | workspace | робочий простір | Console: робочий простір; у загальному значенні — «робоча область» |
 | team | команда | Go Teams — англійською |
 | account | обліковий запис | не «аккаунт» |
@@ -46,7 +46,7 @@
 | request | запит | |
 | permission / permissions | дозвіл / дозволи | |
 | policy / policies | політика / політики | сторінка **Policies** у Console — англійською |
-| config / configuration | конфігурація, налаштування | `config file` → файл конфігурації; OpenCode config → конфігурація OpenCode |
+| config / configuration | конфігурація, налаштування | `config file` → файл конфігурації; CyberCode config → конфігурація CyberCode |
 | formatter | форматувальник | |
 | theme | тема | |
 | keybind / keybinding | комбінація клавіш | |
@@ -73,7 +73,7 @@
 | Diff (the viewer or its section) | Diff | загальні відмінності — «відмінності» |
 | binary | бінарник | |
 | endpoint | ендпоінт | |
-| desktop app | десктопний застосунок | OpenCode Desktop — англійською |
+| desktop app | десктопний застосунок | CyberCode Desktop — англійською |
 | web app | вебзастосунок | |
 | terminal UI | термінальний інтерфейс | TUI — англійською |
 | slash command | слеш-команда | |
@@ -90,7 +90,7 @@
 | API key | API-ключ | |
 | ZDR | ZDR | англійською |
 | enterprise | Enterprise | як назва пропозиції — англійською |
-| hosted web search | хмарний вебпошук | **Hosted Web Search**, **OpenCode Web Search** не перекладати |
+| hosted web search | хмарний вебпошук | **Hosted Web Search**, **CyberCode Web Search** не перекладати |
 
 ## Уникати (росіянізми й кальки)
 

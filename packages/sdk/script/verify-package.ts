@@ -95,20 +95,20 @@ try {
         main: "worker.js",
         compatibility_date: "2026-07-15",
         compatibility_flags: ["nodejs_compat"],
-        durable_objects: { bindings: [{ name: "OPENCODE", class_name: "OpenCodeDO" }] },
-        migrations: [{ tag: "v1", new_sqlite_classes: ["OpenCodeDO"] }],
+        durable_objects: { bindings: [{ name: "OPENCODE", class_name: "CyberCodeDO" }] },
+        migrations: [{ tag: "v1", new_sqlite_classes: ["CyberCodeDO"] }],
       }),
     ),
     Bun.write(
       join(consumer, "worker.js"),
       `import { bodyDigest } from "@opencode/core/models-dev"
 import { EnvironmentDriver, WorkspaceProvider } from "@opencode/sdk/environment"
-import { OpenCodeWorkerd } from "@opencode/sdk/workerd"
+import { CyberCodeWorkerd } from "@opencode/sdk/workerd"
 
-export class OpenCodeDO {
+export class CyberCodeDO {
   constructor(state) {
     this.configurations = 0
-    this.opencode = state.blockConcurrencyWhile(() => OpenCodeWorkerd.create({
+    this.opencode = state.blockConcurrencyWhile(() => CyberCodeWorkerd.create({
       storage: state.storage,
       app: { version: "packed-workerd" },
       password: "packed-secret",
@@ -185,7 +185,7 @@ const miniflare = new Miniflare({
   compatibilityFlags: ["nodejs_compat"],
   modules: true,
   scriptPath: fileURLToPath(new URL("./dist/worker.js", import.meta.url)),
-  durableObjects: { OPENCODE: { className: "OpenCodeDO", useSQLite: true } },
+  durableObjects: { OPENCODE: { className: "CyberCodeDO", useSQLite: true } },
 })
 
 try {
@@ -212,7 +212,7 @@ try {
 ])
 
 for (const module of modules) {
-  const api = module.OpenCode ?? module.OpenCodeWorkerd
+  const api = module.CyberCode ?? module.CyberCodeWorkerd
   if (typeof api?.create !== "function") throw new Error("Packed SDK entrypoint is missing create()")
 }
 

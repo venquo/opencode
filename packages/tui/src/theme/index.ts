@@ -26,13 +26,13 @@ let opencodeTheme: BothModes | undefined
 let opencodeClassicTheme: BothModes | undefined
 
 /** The default "opencode" theme. */
-export function getOpenCodeTheme() {
+export function getCyberCodeTheme() {
   opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
   return opencodeTheme
 }
 
 /** The previous "opencode" theme, offered as "opencode-classic". */
-export function getOpenCodeClassicTheme() {
+export function getCyberCodeClassicTheme() {
   opencodeClassicTheme ??= parseThemeDocument(opencodeClassic, "opencode-classic") as BothModes
   return opencodeClassicTheme
 }
@@ -41,8 +41,8 @@ function listThemes(): Record<string, ThemeDocumentSource> {
   // Priority: defaults < custom files < generated system.
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
-    opencode: getOpenCodeTheme(),
-    "opencode-classic": getOpenCodeClassicTheme(),
+    opencode: getCyberCodeTheme(),
+    "opencode-classic": getCyberCodeClassicTheme(),
     ...customThemes,
   }
   return {

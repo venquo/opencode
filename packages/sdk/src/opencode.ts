@@ -1,6 +1,6 @@
-export * as OpenCode from "./opencode"
+export * as CyberCode from "./opencode"
 
-import type { OpenCodeClient } from "@opencode/client"
+import type { CyberCodeClient } from "@opencode/client"
 import type { Plugin } from "@opencode/plugin"
 import type { Session } from "@opencode/schema/session"
 import type { EmbeddedHost } from "./internal/host"
@@ -25,14 +25,14 @@ export interface CreateOptions
   readonly instances?: InstanceOptions
 }
 
-export type Interface = Omit<OpenCodeClient, "plugin" | "session" | "event"> & {
+export type Interface = Omit<CyberCodeClient, "plugin" | "session" | "event"> & {
   /** @deprecated Use `sessions`. Removed in the next minor. */
-  readonly session: OpenCodeClient["session"]
+  readonly session: CyberCodeClient["session"]
   /** @deprecated Use `events`. Removed in the next minor. */
-  readonly event: OpenCodeClient["event"]
-  readonly sessions: OpenCodeClient["session"]
-  readonly events: OpenCodeClient["event"]
-  readonly plugin: ((plugin: Plugin.Plugin) => Promise<void>) & OpenCodeClient["plugin"]
+  readonly event: CyberCodeClient["event"]
+  readonly sessions: CyberCodeClient["session"]
+  readonly events: CyberCodeClient["event"]
+  readonly plugin: ((plugin: Plugin.Plugin) => Promise<void>) & CyberCodeClient["plugin"]
   readonly close: () => Promise<void>
   readonly [Symbol.asyncDispose]: () => Promise<void>
 }

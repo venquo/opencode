@@ -56,7 +56,7 @@ const consoleDocument = (config: Config.Interface) =>
         entries.find((entry): entry is ConfigIntegration.Document => entry instanceof ConfigIntegration.Document),
       ),
     )
-const consoleSearch = { id: WebSearch.ID.make("opencode"), name: "OpenCode Web Search" }
+const consoleSearch = { id: WebSearch.ID.make("opencode"), name: "CyberCode Web Search" }
 // A Console skill archive as the plugin downloads it: the version's files, with SKILL.md carrying the frontmatter.
 const skillBundle = {
   slug: "deploy",
@@ -155,7 +155,7 @@ describe("OpencodePlugin", () => {
         {
           id: Integration.MethodID.make("device"),
           type: "oauth",
-          label: "OpenCode account",
+          label: "CyberCode account",
           form: [
             { key: "server", type: "string", format: "uri", hidden: true, default: "https://opencode.ai/console" },
           ],
@@ -277,7 +277,7 @@ describe("OpencodePlugin", () => {
             if (orgID === "org-missing") {
               expect(status).toMatchObject({
                 status: "failed",
-                message: "OpenCode organization not found: org-missing",
+                message: "CyberCode organization not found: org-missing",
               })
               expect(yield* credentials.list(integrationID)).toEqual([])
               expect(config).toEqual([])
@@ -371,7 +371,7 @@ describe("OpencodePlugin", () => {
                 "/api/v2/config",
                 ...(scenario.orgID === "org-missing" ? [] : ["/api/v2/instructions", "/api/v2/skills"]),
               ])
-              // The refresh and every Console fetch say which OpenCode is asking.
+              // The refresh and every Console fetch say which CyberCode is asking.
               expect(agents).toEqual(requests.map(() => "opencode/beta/1.2.3/test"))
             }).pipe(Effect.provideService(App.Service, App.make({ name: "test", version: "1.2.3", channel: "beta" }))),
           ({ server }) => Effect.promise(() => server.stop(true)),
@@ -379,7 +379,7 @@ describe("OpencodePlugin", () => {
     )
   }
 
-  it.effect("rejects non-HTTP OpenCode servers", () =>
+  it.effect("rejects non-HTTP CyberCode servers", () =>
     Effect.gen(function* () {
       yield* addPlugin()
       const integrations = yield* Integration.Service
@@ -391,11 +391,11 @@ describe("OpencodePlugin", () => {
         })
         .pipe(Effect.flip)
       expect(error).toBeInstanceOf(Integration.AuthorizationError)
-      expect(String(error.cause)).toContain("Invalid OpenCode server URL: expected HTTP(S)")
+      expect(String(error.cause)).toContain("Invalid CyberCode server URL: expected HTTP(S)")
     }),
   )
 
-  it.effect("rejects non-string OpenCode servers", () =>
+  it.effect("rejects non-string CyberCode servers", () =>
     Effect.gen(function* () {
       yield* addPlugin()
       const integrations = yield* Integration.Service
@@ -411,7 +411,7 @@ describe("OpencodePlugin", () => {
     }),
   )
 
-  it.live("loads native V2 providers and models from the connected OpenCode server", () =>
+  it.live("loads native V2 providers and models from the connected CyberCode server", () =>
     Effect.acquireUseRelease(
       Effect.sync(() => {
         const authorization: Array<string | null> = []
@@ -1184,7 +1184,7 @@ describe("OpencodePlugin", () => {
 
           expect((yield* integrations.get(Integration.ID.make("opencode")))?.connections[0]?.status).toEqual({
             status: "needs_auth",
-            message: "Reconnect OpenCode Console to continue",
+            message: "Reconnect CyberCode Console to continue",
           })
           expect((yield* credentials.get(credential.id))?.value).toMatchObject({ refresh: "revoked" })
         }),
@@ -1251,7 +1251,7 @@ describe("OpencodePlugin", () => {
           yield* addPlugin().pipe(inProcess(server))
           yield* drain
 
-          expect(yield* status()).toEqual({ status: "needs_auth", message: "Reconnect OpenCode Console to continue" })
+          expect(yield* status()).toEqual({ status: "needs_auth", message: "Reconnect CyberCode Console to continue" })
           expect((yield* credentials.get(credential.id))?.value).toMatchObject({ access: "revoked" })
 
           state.revoked = false
@@ -1298,7 +1298,7 @@ describe("OpencodePlugin", () => {
     }),
   )
 
-  it.live("loads and executes hosted web search from the connected OpenCode server", () =>
+  it.live("loads and executes hosted web search from the connected CyberCode server", () =>
     Effect.acquireUseRelease(
       Effect.sync(() => {
         const requests: Array<{
@@ -1340,7 +1340,7 @@ describe("OpencodePlugin", () => {
                 results: [
                   {
                     url: "https://github.com/anomalyco/opencode",
-                    title: "OpenCode",
+                    title: "CyberCode",
                     content: "Open source AI coding agent.",
                     time: { published: 1_700_000_000_000 },
                   },
@@ -1373,7 +1373,7 @@ describe("OpencodePlugin", () => {
           yield* addPlugin()
           expect(yield* websearch.providers()).toContainEqual({
             id: WebSearch.ID.make("opencode"),
-            name: "OpenCode Web Search",
+            name: "CyberCode Web Search",
           })
           expect(yield* websearch.providers()).toContainEqual(consoleSearch)
           expect(yield* websearch.query({ query: "effect web search", providerID: consoleSearch.id })).toEqual(
@@ -1382,7 +1382,7 @@ describe("OpencodePlugin", () => {
               results: [
                 {
                   url: "https://github.com/anomalyco/opencode",
-                  title: "OpenCode",
+                  title: "CyberCode",
                   content: "Open source AI coding agent.",
                   time: { published: 1_700_000_000_000 },
                 },
@@ -1790,7 +1790,7 @@ describe("OpencodePlugin", () => {
       expect(yield* catalog.get(Provider.ID.make("remote"))).toBeUndefined()
       const instructions = yield* discovery.list()
       expect(
-        Array.isArray(instructions) ? instructions.filter((file) => file.path.startsWith("OpenCode Console")) : [],
+        Array.isArray(instructions) ? instructions.filter((file) => file.path.startsWith("CyberCode Console")) : [],
       ).toEqual([])
       expect(yield* skills.get(Skill.ID.make("deploy"))).toBeUndefined()
       expect((yield* tools.list()).some((tool) => tool.id.startsWith("console_watch"))).toBe(false)
@@ -1821,7 +1821,7 @@ describe("OpencodePlugin", () => {
       const loaded = Effect.all([discovery.list(), skills.get(Skill.ID.make("deploy"))]).pipe(
         Effect.map(([files, skill]) => ({
           instructions: Array.isArray(files)
-            ? files.filter((file) => file.path.startsWith("OpenCode Console")).map((file) => file.content)
+            ? files.filter((file) => file.path.startsWith("CyberCode Console")).map((file) => file.content)
             : [],
           skill: skill?.description,
         })),
@@ -1881,7 +1881,7 @@ describe("OpencodePlugin", () => {
           .pipe(
             Effect.map((files) =>
               Array.isArray(files)
-                ? files.filter((file) => file.path.startsWith("OpenCode Console")).map((file) => file.content)
+                ? files.filter((file) => file.path.startsWith("CyberCode Console")).map((file) => file.content)
                 : [],
             ),
           )
@@ -1944,7 +1944,7 @@ describe("OpencodePlugin", () => {
       const files = yield* discovery.list()
       expect(
         Array.isArray(files)
-          ? files.filter((file) => file.path.startsWith("OpenCode Console")).map((file) => file.content)
+          ? files.filter((file) => file.path.startsWith("CyberCode Console")).map((file) => file.content)
           : [],
       ).toEqual(["Use tabs."])
     }),
@@ -2189,7 +2189,7 @@ describe("OpencodePlugin", () => {
             new URL(request.url).pathname === "/api/v2/config"
               ? Response.json({
                   $schema: "https://opencode.ai/config.json",
-                  providers: { opencode: { name: "OpenCode", settings } },
+                  providers: { opencode: { name: "CyberCode", settings } },
                 })
               : new Response(null, { status: 404 }),
         }
@@ -2623,7 +2623,7 @@ describe("OpencodePlugin with a Console config", () => {
             value: Credential.Key.make({ type: "key", key: "secret", metadata: { server: server.url.origin } }),
           })
           const host = yield* PluginHost.make(yield* Plugin.Service, "test")
-          // Registered in production order: the OpenCode and OpenAI provider plugins, then config in `post`.
+          // Registered in production order: the CyberCode and OpenAI provider plugins, then config in `post`.
           yield* OpencodePlugin.effect(host).pipe(inProcess(server))
           yield* OpenAIPlugin.effect(host)
           yield* ConfigProviderPlugin.Plugin.effect(host)
@@ -2658,7 +2658,7 @@ describe("OpencodePlugin with a Console config", () => {
           const websearch = yield* WebSearch.Service
           const config = yield* Config.Test
           const bus = yield* Bus.Service
-          const opencode = { id: WebSearch.ID.make("opencode"), name: "OpenCode Web Search" }
+          const opencode = { id: WebSearch.ID.make("opencode"), name: "CyberCode Web Search" }
           // Config.testLayer does not announce integration changes the way config reloads do.
           const announced = (expected: typeof opencode | undefined) =>
             bus

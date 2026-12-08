@@ -1,13 +1,13 @@
 export * as PromiseSdk from "./promise"
 
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import type { Plugin } from "@opencode/plugin"
 import { Session } from "@opencode/schema/session"
 import { Effect, Schema } from "effect"
 import type { CreateOptions, Interface } from "../opencode"
 import { EmbeddedHost } from "./host"
 
-/** `OpenCode.create` with the host hooks a runtime profile (such as workerd) needs, returning the host too. */
+/** `CyberCode.create` with the host hooks a runtime profile (such as workerd) needs, returning the host too. */
 export async function createWithHost<H extends EmbeddedHost.RequestHandler = EmbeddedHost.RequestHandler>(
   options: CreateOptions = {},
   embed: EmbeddedHost.EmbedOptions<H> = {},
@@ -33,7 +33,7 @@ export async function createWithHost<H extends EmbeddedHost.RequestHandler = Emb
       embed,
     ),
   )
-  const client = OpenCode.make({ baseUrl: "http://opencode.local", fetch: host.fetch })
+  const client = CyberCode.make({ baseUrl: "http://opencode.local", fetch: host.fetch })
   const register = async (plugin: Plugin.Plugin) => {
     const { PluginPromise } = await import("@opencode/core/plugin/promise")
     return host.runtime.runPromise(host.plugins.register(PluginPromise.fromPromise(plugin)))

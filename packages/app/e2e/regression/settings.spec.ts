@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
-import type { ConfigEntry, OpenCodeEvent, SessionMessageInfo, WorktreeDirectory } from "@opencode/client/promise"
+import type { ConfigEntry, CyberCodeEvent, SessionMessageInfo, WorktreeDirectory } from "@opencode/client/promise"
 import { NO_PROVIDER, REMOTE_SERVER, SERVER, holdRoute, project, seed, session } from "../utils/app"
-import { mockMissingLocation, mockOpenCodeServer } from "../utils/mock-server"
+import { mockMissingLocation, mockCyberCodeServer } from "../utils/mock-server"
 import { mockRemoteServer, mockWorkspace, openSession, openSettings, type WorkspaceInput } from "../utils/workspace"
 import { CONSOLE_URL, consoleGateway, consoleSignIn } from "../utils/console"
 import { recordNotifications } from "../utils/notifications"
@@ -243,7 +243,7 @@ test("request events use real Questions settings without disabling Permissions a
   const event = (
     kind: "question" | "mcp-elicitation" | "websearch.provider" | "permission",
     index: number,
-  ): OpenCodeEvent => {
+  ): CyberCodeEvent => {
     const base = {
       id: `evt_request_${index}`,
       created: 1700000001000 + index,
@@ -379,7 +379,7 @@ for (const [locale, dict] of [
           id: "shell_activity_settings",
           status: "running",
           command: "sleep 120",
-          cwd: "C:/OpenCode/Activity settings",
+          cwd: "C:/CyberCode/Activity settings",
           shell: "bash",
           file: "/tmp/activity.out",
           metadata: { sessionID: id },
@@ -1207,7 +1207,7 @@ test.describe("pages open before slow data", () => {
     const { settings } = await open(page, {
       mcp: [{ name: "demo-mcp", status: { status: "connected" } }],
       skills: [
-        { id: "opencode", name: "OpenCode", path: "skill://opencode/SKILL.md", content: "OpenCode help" },
+        { id: "opencode", name: "CyberCode", path: "skill://opencode/SKILL.md", content: "CyberCode help" },
         { id: "plugin-skill", name: "Plugin skill", path: "skill://plugin-skill/SKILL.md", content: "Plugin help" },
       ],
     })
@@ -1222,7 +1222,7 @@ test.describe("pages open before slow data", () => {
     await expect(settings.getByRole("switch", { name: "demo-mcp" })).toBeChecked()
     // Without a Console sign-in, a virtual skill is never linked to Console.
     await settings.getByRole("tab", { name: "Skills", exact: true }).click()
-    await expect(settings.getByText("OpenCode", { exact: true })).toBeVisible()
+    await expect(settings.getByText("CyberCode", { exact: true })).toBeVisible()
     await expect(settings.getByText("Plugin skill", { exact: true })).toBeVisible()
     await expect(settings.getByRole("button", { name: /in Console$/ })).toHaveCount(0)
   })
@@ -1316,7 +1316,7 @@ test.describe("pages open before slow data", () => {
           path: "/home/test/.config/opencode/skills/review/SKILL.md",
           content: "Review code",
         },
-        { id: "opencode", name: "OpenCode", path: "skill://opencode/SKILL.md", content: "OpenCode help" },
+        { id: "opencode", name: "CyberCode", path: "skill://opencode/SKILL.md", content: "CyberCode help" },
         { id: "report", name: "Report", path: "skill://report/SKILL.md", content: "Report bugs" },
         { id: "browser", name: "Browser", path: "skill://browser/SKILL.md", content: "Browser help" },
         { id: "funnel", name: "Funnel analytics", path: "skill://funnel/SKILL.md", content: "Analyze the funnel" },
@@ -1335,11 +1335,11 @@ test.describe("pages open before slow data", () => {
     await expect(settings.getByRole("switch", { name: "figma", exact: true })).toBeChecked()
     await expect(settings.getByRole("switch", { name: "github", exact: true })).toHaveCount(0)
     await expect(settings.getByRole("button", { name: "Manage linear in Console" })).toHaveText(
-      "Replaces OpenCode Console",
+      "Replaces CyberCode Console",
     )
     await expect(settings.getByRole("button", { name: "Manage github in Console" })).toHaveText("github")
     await expect(settings.getByRole("button", { name: "Manage clickhouse in Console" })).toHaveText("clickhouse")
-    await expect(settings.getByText("OpenCode Console", { exact: true })).toHaveCount(0)
+    await expect(settings.getByText("CyberCode Console", { exact: true })).toHaveCount(0)
     await expect(settings.getByRole("button", { name: "Manage figma in Console" })).toHaveCount(0)
 
     const connection = page.waitForEvent("popup")
@@ -1365,7 +1365,7 @@ test.describe("pages open before slow data", () => {
       "Browser",
       "Code review",
       "Funnel analytics",
-      "OpenCode",
+      "CyberCode",
       "Report",
     ])
     await expect(settings.getByRole("button", { name: /in Console$/ })).toHaveCount(1)
@@ -1483,7 +1483,7 @@ test("worktrees follow inventory events, wait for session counts, and delete by 
   // SAFETY: a worktree.updated event carries only the project ID, which is all the app reads from it.
   await view.push([
     { id: "evt_settings_worktree_updated", created: Date.now(), type: "worktree.updated", data: { projectID } },
-  ] as OpenCodeEvent[])
+  ] as CyberCodeEvent[])
   expect((await listed).ok()).toBe(true)
   await expect(settings.getByText(discovered, { exact: true })).toBeVisible()
   expect((await read).ok()).toBe(true)
@@ -1834,7 +1834,7 @@ for (const row of [
         all: [
           {
             id: "opencode",
-            name: "OpenCode Zen",
+            name: "CyberCode Zen",
             models: {
               "claude-sonnet-4-6": {
                 id: "claude-sonnet-4-6",
@@ -1850,14 +1850,14 @@ for (const row of [
       integrations: [
         {
           id: "opencode",
-          name: "OpenCode Console",
+          name: "CyberCode Console",
           methods: [
-            { id: "device", type: "oauth", label: "OpenCode Console account" },
+            { id: "device", type: "oauth", label: "CyberCode Console account" },
             { type: "key", label: "API key (service account)" },
           ],
           connections: row.connections,
         },
-        { id: "opencode-go", name: "OpenCode Go", methods: [{ type: "key" }], connections: [] },
+        { id: "opencode-go", name: "CyberCode Go", methods: [{ type: "key" }], connections: [] },
         { id: "anthropic", name: "Anthropic", methods: [{ type: "key" }], connections: [] },
       ],
     })
@@ -1866,14 +1866,14 @@ for (const row of [
     await expect(settings.getByRole("heading", { name: "Popular providers" })).toBeVisible()
     const connected = settings.locator('[data-component="connected-providers-section"]')
 
-    if (row.paid) await expect(connected.getByText("OpenCode Zen", { exact: true })).toBeVisible()
+    if (row.paid) await expect(connected.getByText("CyberCode Zen", { exact: true })).toBeVisible()
 
     if (!row.paid) await expect(settings.getByText("No connected providers")).toBeVisible()
     // Anthropic only exists in the integration fixture, so its row proves the integration list has loaded.
     await expect(settings.getByText("Anthropic", { exact: true })).toBeVisible()
-    await expect(settings.getByText("OpenCode Console", { exact: true })).toHaveCount(row.console ? 1 : 0)
-    // OpenCode Go connects through OpenCode, so it isn't offered without a saved Go key.
-    await expect(settings.getByText("OpenCode Go", { exact: true })).toHaveCount(0)
+    await expect(settings.getByText("CyberCode Console", { exact: true })).toHaveCount(row.console ? 1 : 0)
+    // CyberCode Go connects through CyberCode, so it isn't offered without a saved Go key.
+    await expect(settings.getByText("CyberCode Go", { exact: true })).toHaveCount(0)
   })
 }
 
@@ -1883,17 +1883,17 @@ const connectDialog = (page: Page) =>
 const consoleIntegrations = [
   {
     id: "opencode",
-    name: "OpenCode",
+    name: "CyberCode",
     methods: [
-      { id: "device", type: "oauth", label: "OpenCode account" },
+      { id: "device", type: "oauth", label: "CyberCode account" },
       { type: "key", label: "API key (service account)" },
     ],
     connections: [],
   },
-  { id: "opencode-go", name: "OpenCode Go", methods: [{ type: "key" }], connections: [] },
+  { id: "opencode-go", name: "CyberCode Go", methods: [{ type: "key" }], connections: [] },
 ]
 
-test("providers: OpenCode Console signs in from its method list", async ({ page, context }) => {
+test("providers: CyberCode Console signs in from its method list", async ({ page, context }) => {
   const url = "https://auth.example.test/device?user_code=ABCD-EFGH"
   await context.route("https://auth.example.test/**", (route) => route.fulfill({ body: "Sign in" }))
   const { settings } = await open(page, { integrations: consoleIntegrations, onIntegrationOAuth: () => ({ url }) })
@@ -1901,33 +1901,33 @@ test("providers: OpenCode Console signs in from its method list", async ({ page,
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
   await settings
     .locator(".settings-provider-row")
-    .filter({ has: page.locator(".settings-provider-name", { hasText: /^OpenCode$/ }) })
+    .filter({ has: page.locator(".settings-provider-name", { hasText: /^CyberCode$/ }) })
     .getByRole("button", { name: "Connect", exact: true })
     .click()
-  const methods = page.getByRole("dialog", { name: "Connect OpenCode", exact: true })
+  const methods = page.getByRole("dialog", { name: "Connect CyberCode", exact: true })
   // The account sign-in leads, with the API key as the way out.
-  await expect(methods.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with OpenCode")
+  await expect(methods.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with CyberCode")
   await expect(methods.locator('[data-action="console-api-key"]')).toHaveText("Use an API key instead")
 
   const popup = page.waitForEvent("popup")
-  await methods.getByRole("button", { name: "Sign in with OpenCode", exact: true }).click()
+  await methods.getByRole("button", { name: "Sign in with CyberCode", exact: true }).click()
   await expect(await popup).toHaveURL(url)
 
-  const signIn = page.getByRole("dialog", { name: "Connect OpenCode", exact: true })
+  const signIn = page.getByRole("dialog", { name: "Connect CyberCode", exact: true })
   await expect(signIn.getByRole("group", { name: "Device code: ABCD-EFGH", exact: true })).toBeVisible()
   await expect(signIn.getByRole("button", { name: "Copy sign-in link", exact: true })).toBeVisible()
 })
 
-test("providers: OpenCode Go connects with its own methods, not the Console sign-in", async ({ page }) => {
+test("providers: CyberCode Go connects with its own methods, not the Console sign-in", async ({ page }) => {
   const attempts: string[] = []
 
   const { settings } = await open(page, {
-    // Settings lists OpenCode Go only for people who already saved a Go key.
+    // Settings lists CyberCode Go only for people who already saved a Go key.
     integrations: [
       ...consoleIntegrations.filter((integration) => integration.id !== "opencode-go"),
       {
         id: "opencode-go",
-        name: "OpenCode Go",
+        name: "CyberCode Go",
         methods: [{ type: "key" }],
         connections: [{ type: "credential", id: "cred_go", label: "Go key", method: "key" }],
       },
@@ -1941,10 +1941,10 @@ test("providers: OpenCode Go connects with its own methods, not the Console sign
 
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
   await settings
-    .locator(".settings-provider-row", { hasText: "OpenCode Go" })
+    .locator(".settings-provider-row", { hasText: "CyberCode Go" })
     .getByRole("button", { name: "Connect", exact: true })
     .click()
-  const dialog = page.getByRole("dialog", { name: "Connect OpenCode Go", exact: true })
+  const dialog = page.getByRole("dialog", { name: "Connect CyberCode Go", exact: true })
   await expect(dialog.getByPlaceholder("API key")).toBeVisible()
 
   const connect = dialog.getByRole("navigation").getByRole("button", { name: "Connect", exact: true })
@@ -2029,7 +2029,7 @@ test("providers: Back during a pending API key request does not report the provi
   await expect(dialog.getByPlaceholder("API key")).toHaveValue("")
 })
 
-test("providers: the free tier upsell opens OpenCode on its own, sized to its content", async ({ page }) => {
+test("providers: the free tier upsell opens CyberCode on its own, sized to its content", async ({ page }) => {
   const view = await openSession(page, { name: "FreeTier", integrations: consoleIntegrations })
   await view.push([
     {
@@ -2050,12 +2050,12 @@ test("providers: the free tier upsell opens OpenCode on its own, sized to its co
     .getByRole("button", { name: "Subscribe", exact: true })
     .click()
 
-  // Go connects through the OpenCode connection, so the upsell opens its sign-in.
-  const dialog = page.getByRole("dialog", { name: "Connect OpenCode", exact: true })
+  // Go connects through the CyberCode connection, so the upsell opens its sign-in.
+  const dialog = page.getByRole("dialog", { name: "Connect CyberCode", exact: true })
   const container = page.locator('[data-slot="dialog-container"]')
-  await expect(dialog.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with OpenCode")
+  await expect(dialog.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with CyberCode")
   await expect(dialog.locator('[data-action="console-api-key"]')).toHaveText("Use an API key instead")
-  // Nothing to go back to: the upsell opened the dialog straight on OpenCode.
+  // Nothing to go back to: the upsell opened the dialog straight on CyberCode.
   await expect(dialog.getByRole("navigation").getByRole("button")).toHaveCount(0)
   await expect.poll(async () => (await container.boundingBox())?.height).toBeLessThan(368)
 })
@@ -2170,7 +2170,7 @@ test("providers: adding an account starts a lone method once", async ({ page, co
       ...consoleIntegrations.filter((integration) => integration.id !== "opencode-go"),
       {
         id: "opencode-go",
-        name: "OpenCode Go",
+        name: "CyberCode Go",
         methods: [{ type: "key" }],
         connections: [{ type: "credential", id: "cred_go", label: "Go key", method: "key" }],
       },
@@ -2196,7 +2196,7 @@ test("providers: adding an account starts a lone method once", async ({ page, co
   await expect(dialog.getByPlaceholder("API key")).toBeVisible()
   expect(attempts).toEqual([])
 
-  await dialog.getByRole("navigation").getByRole("button", { name: "OpenCode Go", exact: true }).click()
+  await dialog.getByRole("navigation").getByRole("button", { name: "CyberCode Go", exact: true }).click()
   await expect(dialog.getByRole("radio", { name: "Go key", exact: true })).toBeVisible()
   await dialog.getByRole("navigation").getByRole("button", { name: "Connect", exact: true }).click()
   await dialog.locator('[data-provider-id="github-copilot"]').click()
@@ -2303,17 +2303,17 @@ test("providers: Back from a Console connection without models returns to its si
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
   await settings
     .locator(".settings-provider-row")
-    .filter({ has: page.locator(".settings-provider-name", { hasText: /^OpenCode$/ }) })
+    .filter({ has: page.locator(".settings-provider-name", { hasText: /^CyberCode$/ }) })
     .getByRole("button", { name: "Connect", exact: true })
     .click()
   const dialog = connectDialog(page)
   const popup = page.waitForEvent("popup")
-  await dialog.getByRole("button", { name: "Sign in with OpenCode", exact: true }).click()
+  await dialog.getByRole("button", { name: "Sign in with CyberCode", exact: true }).click()
   await popup
-  await expect(page.getByRole("dialog").getByText("OpenCode connected", { exact: true })).toBeVisible()
+  await expect(page.getByRole("dialog").getByText("CyberCode connected", { exact: true })).toBeVisible()
 
-  await dialog.getByRole("navigation").getByRole("button", { name: "OpenCode", exact: true }).click()
-  await expect(dialog.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with OpenCode")
+  await dialog.getByRole("navigation").getByRole("button", { name: "CyberCode", exact: true }).click()
+  await expect(dialog.locator('[data-action="console-sign-in"]')).toHaveText("Sign in with CyberCode")
 })
 
 test("providers: the account options rename and remove the active account", async ({ page }) => {
@@ -2455,12 +2455,12 @@ for (const models of [
     await settings.getByRole("tab", { name: "Providers", exact: true }).click()
     await settings
       .locator(".settings-provider-row")
-      .filter({ has: page.locator(".settings-provider-name", { hasText: /^OpenCode$/ }) })
+      .filter({ has: page.locator(".settings-provider-name", { hasText: /^CyberCode$/ }) })
       .getByRole("button", { name: "Connect", exact: true })
       .click()
     const dialog = connectDialog(page)
     const popup = page.waitForEvent("popup")
-    await dialog.getByRole("button", { name: "Sign in with OpenCode", exact: true }).click()
+    await dialog.getByRole("button", { name: "Sign in with CyberCode", exact: true }).click()
     await popup
 
     // It used to wait 10 seconds for a workspace it recognized by name, then say the models were still loading.
@@ -2469,7 +2469,7 @@ for (const models of [
   })
 }
 
-test("providers: switching OpenCode accounts reads the catalog once", async ({ page }) => {
+test("providers: switching CyberCode accounts reads the catalog once", async ({ page }) => {
   const accounts = [
     { type: "credential", id: "cred_console", label: "Anomaly", method: "oauth" },
     { type: "credential", id: "cred_zen", label: "Zen key", method: "key" },
@@ -2492,7 +2492,7 @@ test("providers: switching OpenCode accounts reads the catalog once", async ({ p
             all: [
               {
                 id: "opencode",
-                name: "OpenCode Zen",
+                name: "CyberCode Zen",
                 models: { paid: { id: "paid", name: "Paid", cost: { input: 3 } } },
               },
             ],
@@ -2502,8 +2502,8 @@ test("providers: switching OpenCode accounts reads the catalog once", async ({ p
     integrations: () => [
       {
         id: "opencode",
-        name: "OpenCode",
-        methods: [{ id: "device", type: "oauth", label: "OpenCode account" }],
+        name: "CyberCode",
+        methods: [{ id: "device", type: "oauth", label: "CyberCode account" }],
         connections: accounts.toSorted((a, b) => Number(b.id === state.active) - Number(a.id === state.active)),
       },
     ],
@@ -2513,7 +2513,7 @@ test("providers: switching OpenCode accounts reads the catalog once", async ({ p
   })
 
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
-  const trigger = settings.getByRole("button", { name: "Manage OpenCode accounts", exact: true })
+  const trigger = settings.getByRole("button", { name: "Manage CyberCode accounts", exact: true })
   await expect(trigger).toHaveText("Anomaly")
   await trigger.click()
 
@@ -2524,7 +2524,7 @@ test("providers: switching OpenCode accounts reads the catalog once", async ({ p
       catalogReads.push(request.url())
   })
   await page.getByRole("menuitemradio", { name: "Zen key", exact: true }).click()
-  await expect(page.getByText("OpenCode account switched")).toBeVisible()
+  await expect(page.getByText("CyberCode account switched")).toBeVisible()
   // One refresh after the switch: the server's update events bring the new account's providers.
   expect(catalogReads).toHaveLength(1)
 })
@@ -2548,7 +2548,7 @@ test("providers: adding a Console account keeps the Console row in place", async
     if (state.pendingReads > 0) {
       state.pendingReads--
 
-      return { all: [{ id: "opencode", name: "OpenCode", models: {} }], connected: ["opencode"], default: {} }
+      return { all: [{ id: "opencode", name: "CyberCode", models: {} }], connected: ["opencode"], default: {} }
     }
 
     return workspace
@@ -2559,14 +2559,14 @@ test("providers: adding a Console account keeps the Console row in place", async
     integrations: () => [
       {
         id: "opencode",
-        name: "OpenCode",
-        methods: [{ id: "device", type: "oauth", label: "OpenCode account" }],
+        name: "CyberCode",
+        methods: [{ id: "device", type: "oauth", label: "CyberCode account" }],
         connections: [
           { type: "credential", id: "cred_console", label: "Anomaly", method: "oauth" },
           ...(state.authorized ? [{ type: "credential", id: "cred_clara", label: "Clara", method: "oauth" }] : []),
         ],
       },
-      { id: "opencode-go", name: "OpenCode Go", methods: [{ type: "key" }], connections: [] },
+      { id: "opencode-go", name: "CyberCode Go", methods: [{ type: "key" }], connections: [] },
     ],
     onIntegrationOAuth: () => ({ url: "https://auth.example.test/device?user_code=GOGO-1234" }),
     onIntegrationOAuthStatus: () => {
@@ -2597,7 +2597,7 @@ test("providers: adding a Console account keeps the Console row in place", async
   await dialog.getByRole("button", { name: "Add account", exact: true }).click()
   await popup
   await expect(
-    page.getByRole("region", { name: /^Notifications/ }).getByText("OpenCode connected", { exact: true }),
+    page.getByRole("region", { name: /^Notifications/ }).getByText("CyberCode connected", { exact: true }),
   ).toBeVisible()
 
   await expect(accounts).toHaveCount(1)
@@ -2618,7 +2618,7 @@ test("providers: switching Console accounts reads the catalog once and keeps the
       state.pendingReads--
 
       return {
-        all: [{ id: "opencode", name: "OpenCode", models: { free: { id: "free", name: "Free", cost: { input: 0 } } } }],
+        all: [{ id: "opencode", name: "CyberCode", models: { free: { id: "free", name: "Free", cost: { input: 0 } } } }],
         connected: ["opencode"],
         default: {},
       }
@@ -2639,8 +2639,8 @@ test("providers: switching Console accounts reads the catalog once and keeps the
     integrations: () => [
       {
         id: "opencode",
-        name: "OpenCode",
-        methods: [{ id: "device", type: "oauth", label: "OpenCode account" }],
+        name: "CyberCode",
+        methods: [{ id: "device", type: "oauth", label: "CyberCode account" }],
         connections: accounts.toSorted((a, b) => Number(b.id === state.active) - Number(a.id === state.active)),
       },
     ],
@@ -2652,7 +2652,7 @@ test("providers: switching Console accounts reads the catalog once and keeps the
 
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
   const connected = settings.locator('[data-component="connected-providers-section"]')
-  const trigger = connected.getByRole("button", { name: "Manage OpenCode accounts", exact: true })
+  const trigger = connected.getByRole("button", { name: "Manage CyberCode accounts", exact: true })
   await expect(trigger).toHaveText("Clara")
   await connected.evaluate((element) => {
     new MutationObserver(() => {
@@ -2668,7 +2668,7 @@ test("providers: switching Console accounts reads the catalog once and keeps the
   })
   await trigger.click()
   await page.getByRole("menuitemradio", { name: "Anomaly", exact: true }).click()
-  await expect(page.getByText("OpenCode account switched")).toBeVisible()
+  await expect(page.getByText("CyberCode account switched")).toBeVisible()
   await expect(trigger).toHaveText("Anomaly")
   await expect(connected).not.toHaveAttribute("data-flashed")
   // Like the TUI, the switch reads the catalog once; the server's update events bring the new workspace's providers.
@@ -2696,8 +2696,8 @@ test("models: a Console workspace's provider picked on Providers opens its colla
     integrations: [
       {
         id: "opencode",
-        name: "OpenCode",
-        methods: [{ id: "device", type: "oauth", label: "OpenCode account" }],
+        name: "CyberCode",
+        methods: [{ id: "device", type: "oauth", label: "CyberCode account" }],
         connections: [{ type: "credential", id: "cred_anomaly", label: "Anomaly", method: "oauth" }],
       },
     ],
@@ -2712,7 +2712,7 @@ test("models: a Console workspace's provider picked on Providers opens its colla
 
   await settings.getByRole("tab", { name: "Providers", exact: true }).click()
   const connected = settings.locator('[data-component="connected-providers-section"]')
-  // The workspace's own provider is listed by its name, and the OpenCode row manages the sign-in.
+  // The workspace's own provider is listed by its name, and the CyberCode row manages the sign-in.
   const row = connected.locator(".settings-provider-row").filter({ hasText: "Foo" })
   await expect(row.getByRole("button", { name: "Disconnect", exact: true })).toHaveCount(0)
   await row.getByRole("button", { name: "Models", exact: true }).click()
@@ -2751,7 +2751,7 @@ test("the add server dialog keeps focus above fullscreen settings", async ({ pag
 test("the add server dialog pairs from a one-time link and explains a spent one", async ({ page }) => {
   const paired = "http://127.0.0.1:4098"
   await mockRemoteServer(page, { directory: "/remote/settings-demo" })
-  await mockOpenCodeServer(page, {
+  await mockCyberCodeServer(page, {
     server: paired,
     directory: "/remote/paired",
     project: project({ id: "proj_paired", directory: "/remote/paired" }),
@@ -2789,7 +2789,7 @@ test("a server check that answers after its dialog closed saves nothing and leav
 }) => {
   const late = "http://127.0.0.1:4098"
   await mockRemoteServer(page, { directory: "/remote/settings-demo" })
-  await mockOpenCodeServer(page, {
+  await mockCyberCodeServer(page, {
     server: late,
     directory: "/remote/late",
     project: project({ id: "proj_late", directory: "/remote/late" }),
@@ -2833,7 +2833,7 @@ test("a pairing code with several addresses keeps the first one that works with 
     [first, { code: "spent-by-the-other-address", token: "session-token" }],
     [second, { code: "one-time-code", token: "session-token" }],
   ] as const) {
-    await mockOpenCodeServer(page, {
+    await mockCyberCodeServer(page, {
       server,
       directory: "/remote/paired",
       project: project({ id: "proj_paired", directory: "/remote/paired" }),

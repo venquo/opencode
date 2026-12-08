@@ -2655,7 +2655,7 @@ pub trait Read {
     fn model(&self) -> Option<ModelRef> {
         None
     }
-    /// What the OpenCode Console workspace's limits allow, where the TUI works; `None` while they are not loaded or
+    /// What the CyberCode Console workspace's limits allow, where the TUI works; `None` while they are not loaded or
     /// it is not signed in.
     fn limits(&self) -> Option<UsageLimitsInfo> {
         None

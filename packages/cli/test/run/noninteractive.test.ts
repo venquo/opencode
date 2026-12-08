@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 import {
   ClientError,
-  OpenCode,
+  CyberCode,
   type EventSubscribeOutput,
   type ExperimentalJobListOutput,
   type SessionActiveOutput,
@@ -271,7 +271,7 @@ async function run(input: {
   terminalDelay?: number
   signal?: AbortSignal
 }) {
-  const sdk = OpenCode.make({ baseUrl: "https://opencode.test" })
+  const sdk = CyberCode.make({ baseUrl: "https://opencode.test" })
   const values: V2Event[] = [{ id: "evt_connected", type: "server.connected", data: {} }]
   let wake: (() => void) | undefined
   const wait = Promise.withResolvers<void>()

@@ -912,6 +912,7 @@ fn app_commands() -> Vec<String> {
             "agent.cycle",
             "variant.cycle",
             "variant.list",
+            "turbo.toggle",
             "agent.cycle.reverse",
             "provider.connect",
             "opencode.highlights",

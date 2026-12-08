@@ -130,6 +130,20 @@ impl Nav {
         screen
     }
 
+    /// [`idle`], repeated until two screens in a row agree. A paging test measures the screen between steps, and a
+    /// backfill that lands in that window would read as a jump.
+    fn still(&self) -> String {
+        let mut screen = self.idle();
+        for _ in 0..10 {
+            let next = self.idle();
+            if next == screen {
+                return screen;
+            }
+            screen = next;
+        }
+        screen
+    }
+
     fn dispatch(&self, command: &str) -> String {
         self.tui.keymap.dispatch(command, None);
         self.app.advance(Duration::from_millis(1));
@@ -882,13 +896,13 @@ fn a_resize_in_the_frame_of_a_key_never_skips_rows() {
     let h = open(turns(LONG), Info::default());
     h.press("ctrl+g");
     let head = h.wait_for("┃  Question 1\n");
-    let mut before = h.idle();
+    let mut before = h.still();
     let mut jumps = Vec::new();
     for step in 0..150 {
         h.app.press("pagedown");
         h.app.resize(80, if step % 2 == 0 { 26 } else { 25 });
         h.app.advance(Duration::from_millis(1));
-        let after = h.idle();
+        let after = h.still();
         if shift(&before, &after).is_none_or(|moved| !(-15..0).contains(&moved)) {
             jumps.push(format!("step {step}:\n{before}\n=====\n{after}"));
         }
@@ -961,7 +975,7 @@ fn open_resize(messages: Vec<Value>, width: u16, height: u16, shown: &str) -> Na
 fn resize_settle(h: &Nav, width: u16, height: u16) -> String {
     h.app.resize(width, height);
     h.app.advance(Duration::from_millis(1));
-    h.idle()
+    h.still()
 }
 
 /// First visible paragraph or question marker in the transcript, with its screen row.

@@ -1,10 +1,10 @@
 {
   "groups": [
     {
-      "name": "OpenCode",
+      "name": "CyberCode",
       "layers": [
         {
-          "name": "OpenCode",
+          "name": "CyberCode",
           "image-name": "icon.png",
           "glass": false
         }

@@ -1,4 +1,4 @@
-import type { OpenCodeClient } from "@opencode/client/promise"
+import type { CyberCodeClient } from "@opencode/client/promise"
 import type { Schema } from "effect"
 
 /**
@@ -347,7 +347,7 @@ export interface BaseContext {
    * const result = await ctx.client.rpc(Acme).search({ query })
    * ```
    */
-  readonly client: OpenCodeClient
+  readonly client: CyberCodeClient
   /**
    * The plugin's id, as its `Plugin.define` declares it.
    *

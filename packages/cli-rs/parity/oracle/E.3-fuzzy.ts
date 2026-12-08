@@ -8,13 +8,18 @@ import { Definitions } from "../../../tui/src/config/keybind"
 import { stripFileLineRange } from "../../../tui/src/prompt/parse"
 import { records } from "../lib/records"
 
-type Option = { display: string; description?: string }
+type Option = { display: string; description?: string; aliases?: string[] }
 const names = Object.entries(Definitions)
 const corpus = {
   command: names.map(([name, definition]): Option => ({ display: `/${name}`, description: definition.description })),
   reference: names.map(([name, definition]): Option => ({ display: `@${name}`, description: definition.description })),
 }
 const queries = ["s", "se", "ses", "session", "model", "mod fav", "prompt", "pr", "app", "x", "undo", "tab", "q", "zzz"]
+
+function matchedAlias(option: Option, search: string) {
+  if (!option.aliases || option.display.startsWith(`/${search}`)) return
+  return option.aliases.find((alias) => alias === search) ?? option.aliases.find((alias) => alias.startsWith(search))
+}
 
 function go(mode: "command" | "reference", search: string) {
   const options = corpus[mode]
@@ -23,7 +28,7 @@ function go(mode: "command" | "reference", search: string) {
       keys: [
         (obj) => stripFileLineRange(obj.display.trimEnd()),
         ...(mode === "command" ? ["description" as const] : []),
-        () => "",
+        (obj) => obj.aliases?.join(" ") ?? "",
       ],
       threshold: mode === "reference" ? 0.5 : 0,
       limit: 10,
@@ -31,7 +36,8 @@ function go(mode: "command" | "reference", search: string) {
         const displayResult = objResults[0]
         let score = objResults.score
         const prefix = mode === "reference" ? "@" : "/"
-        if (displayResult && displayResult.target.startsWith(prefix + search)) score *= 2
+        if ((displayResult && displayResult.target.startsWith(prefix + search)) || matchedAlias(objResults.obj, search))
+          score *= 2
         return score
       },
     })

@@ -27,13 +27,13 @@ fn credential(id: &str, label: &str, status: Option<Value>) -> Value {
 fn integrations() -> Value {
     json!([
         {
-            "id": "opencode", "name": "OpenCode Console",
-            "methods": [{ "type": "oauth", "id": "device", "label": "Sign in with OpenCode" }],
+            "id": "opencode", "name": "CyberCode Console",
+            "methods": [{ "type": "oauth", "id": "device", "label": "Sign in with CyberCode" }],
             "connections": [credential("cred_work", "work", None), credential("cred_home", "home", None)],
         },
-        // Hidden: OpenCode Go is listed only once a Go key is saved.
+        // Hidden: CyberCode Go is listed only once a Go key is saved.
         {
-            "id": "opencode-go", "name": "OpenCode Go",
+            "id": "opencode-go", "name": "CyberCode Go",
             "methods": [{ "type": "key" }],
             "connections": [{ "type": "env", "name": "OPENCODE_API_KEY" }],
         },
@@ -505,7 +505,7 @@ fn removing_the_last_account_disconnects() {
     kit.down(1);
     kit.app.press("ctrl+d");
     kit.app.press("ctrl+d");
-    kit.wait_for("Disconnected OpenCode Console");
+    kit.wait_for("Disconnected CyberCode Console");
     assert!(!kit.tui.dialogs.is_open());
     assert_eq!(kit.writes(), [write("DELETE", "/api/credential/cred_work", Value::Null)]);
 }
@@ -694,7 +694,7 @@ fn connecting_an_integration_lists_every_provider_it_serves() {
             list(
                 DIRECTORY,
                 json!([{
-                    "id": "opencode", "name": "OpenCode",
+                    "id": "opencode", "name": "CyberCode",
                     "methods": [{ "type": "key", "id": "key", "label": "API key" }],
                     "connections": [{ "type": "credential", "id": "cred_1", "label": "Personal", "method": "key" }],
                 }]),
@@ -706,11 +706,11 @@ fn connecting_an_integration_lists_every_provider_it_serves() {
                 DIRECTORY,
                 json!([
                     {
-                        "id": "opencode", "name": "Personal / OpenCode", "integrationID": "opencode",
+                        "id": "opencode", "name": "Personal / CyberCode", "integrationID": "opencode",
                         "activation": "enabled", "package": "opencode",
                     },
                     {
-                        "id": "opencode-go", "name": "OpenCode Go", "integrationID": "opencode",
+                        "id": "opencode-go", "name": "CyberCode Go", "integrationID": "opencode",
                         "activation": "enabled", "package": "opencode",
                     },
                     { "id": "ollama", "name": "Ollama", "activation": "enabled", "package": "openai-compatible" },

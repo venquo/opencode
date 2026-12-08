@@ -16,7 +16,7 @@ import {
 import { createStore, produce, reconcile, unwrap } from "solid-js/store"
 import { EventEmitter } from "node:events"
 import { homedir } from "node:os"
-import { OpenCode } from "../../../../../../client/src/promise/generated/index"
+import { CyberCode } from "../../../../../../client/src/promise/generated/index"
 import { RGBA, hexToRgb, infoStringToFiletype } from "./core"
 import { eventTypes } from "./events.gen"
 import { rendererMethods, rendererPromises } from "./opentui.gen"
@@ -1144,7 +1144,7 @@ export function context(base: Base, carrier: Carrier) {
         ? value.map(copied)
         : Object.fromEntries(Object.entries(value).map(([field, item]) => [field, copied(item)]))
 
-  const raw = OpenCode.make({
+  const raw = CyberCode.make({
     baseUrl: "http://opencode.internal/",
     fetch: (async (url: URL, init?: RequestInit) => {
       const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined

@@ -798,9 +798,10 @@ const bundledSnapshot = Effect.suspend(() => {
 })
 
 // Versioned so an entry cached for another catalog query or format is never read: v1 was the v1 API, v2 had no
-// realtime models, v3 no embedding or transcription models, v4 stored raw JSON bodies.
+// realtime models, v3 no embedding or transcription models, v4 stored raw JSON bodies, v5 the upstream catalog.
+// CyberCode ships its own catalog, so v6 keeps upstream caches from shadowing it.
 const cacheKey = (source: string) =>
-  source === defaultSource ? "models-dev:v5:catalog" : `models-dev:v5:catalog:${Hash.fast(source)}`
+  source === defaultSource ? "models-dev:v6:catalog" : `models-dev:v6:catalog:${Hash.fast(source)}`
 
 export const bodyDigest = (text: string) => Hash.sha256(text)
 
@@ -811,8 +812,10 @@ const metaEntry = (updatedAt: number, version: string, digest?: string, etag?: s
   ...(etag ? { etag } : {}),
 })
 
-export const layer = (options?: Options) =>
-  Layer.effect(
+// CyberCode ships a curated catalog in `snapshot.txt`, so the upstream feed only supplies refreshes nobody reads.
+const syncRemote = false
+
+export const layer = (options?: Options) =>  Layer.effect(
     Service,
     Effect.gen(function* () {
       const fs = yield* FSUtil.Service
@@ -838,8 +841,8 @@ export const layer = (options?: Options) =>
 
       // Free the multi-MB rows cached under earlier keys.
       yield* Effect.forEach(
-        ["models-dev:", "models-dev:v2:", "models-dev:v3:", "models-dev:v4:"].map((prefix) =>
-          key.replace("models-dev:v5:", prefix),
+        ["models-dev:", "models-dev:v2:", "models-dev:v3:", "models-dev:v4:", "models-dev:v5:"].map((prefix) =>
+          key.replace("models-dev:v6:", prefix),
         ),
         (old) => Effect.andThen(kv.remove(old), kv.remove(`${old}:meta`)),
         { discard: true },
@@ -1024,7 +1027,9 @@ export const layer = (options?: Options) =>
           )
       })
 
-      if (fetch && !process.argv.includes("--get-yargs-completions"))
+      // CyberCode keeps its bundled catalog authoritative instead of syncing with the upstream models.dev feed,
+      // which would replace every provider and model. `refresh()` stays available to callers.
+      if (syncRemote && fetch && !process.argv.includes("--get-yargs-completions"))
         yield* Effect.forkScoped(refresh().pipe(Effect.repeat(Schedule.spaced(ttl)), Effect.ignore))
 
       return Service.of({ get, refresh })

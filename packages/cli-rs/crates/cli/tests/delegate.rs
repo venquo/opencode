@@ -176,7 +176,7 @@ fn usage_errors_and_bare_plugin_never_start_the_binary() {
 }
 
 // Expected (native-upgrade): `upgrade` runs nothing and exits 1. Beside a bundled `opencode` it says to run that
-// `opencode upgrade`; with only an `opencode` on `PATH` or in `OPENCODE_TS_BIN`, this source build says to rebuild. In
+// `cybercode upgrade`; with only an `opencode` on `PATH` or in `OPENCODE_TS_BIN`, this source build says to rebuild. In
 // none of them does any `opencode` run, and its flags keep their errors.
 #[test]
 fn upgrade_runs_no_opencode() {
@@ -207,11 +207,11 @@ fn upgrade_runs_no_opencode() {
     };
     let bundled = std::fs::canonicalize(install.path().join("opencode")).unwrap();
     let beside = format!(
-        "This opencode-native is updated with the opencode installed beside it ({}): run `opencode upgrade`.\n",
+        "This CyberCode native is updated with the CyberCode installed beside it ({}): run `cybercode upgrade`.\n",
         bundled.display()
     );
     let source = "This opencode-native is a source build; rebuild it to update it.\n\
-                  `opencode upgrade` updates a separate TypeScript install, not this one.\n";
+                  `cybercode upgrade` updates a separate TypeScript install, not this one.\n";
     let rows: [(&Path, &[&str], bool, bool, &str); 4] = [
         // Bundled, with a separate install in both lookups too.
         (&client, &["upgrade", "v1.2.3", "-m", "npm"], true, true, &beside),

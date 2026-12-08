@@ -424,7 +424,7 @@ impl Local {
     }
 
     /// `useUsageLimits().info`, from the store: `None` until loaded, `Some(None)` when the location is not signed in
-    /// to OpenCode Console.
+    /// to CyberCode Console.
     pub fn usage(&self) -> Option<Option<UsageLimitsInfo>> {
         self.catalog(|data| data?.usage_limits.clone())
     }
@@ -451,7 +451,7 @@ impl Local {
         }
     }
 
-    /// Load limits when OpenCode Console serves the selected model.
+    /// Load limits when CyberCode Console serves the selected model.
     pub(crate) fn load_served_usage(&self) {
         let served = self
             .current()
@@ -885,6 +885,34 @@ impl Local {
         self.selection().and_then(|selection| selection.variant)
     }
 
+    /// `turboFor` on the selection: unset on every model without a Turbo twin, so the row only offers the switch there.
+    pub fn turbo(&self) -> Option<bool> {
+        self.selection()
+            .and_then(|selection| model_pref::turbo_for(&selection.model.provider_id, &selection.model.model_id))
+    }
+
+    /// Switches to the model on the other side of the Turbo switch, keeping the variant.
+    pub fn toggle_turbo(&self) {
+        let Some(selection) = self.selection() else { return };
+        if model_pref::turbo_for(&selection.model.provider_id, &selection.model.model_id).is_none() {
+            return;
+        }
+        let target = Model::new(&selection.model.provider_id, model_pref::turbo_target(&selection.model.model_id));
+        if !self.is_valid(&target) {
+            return;
+        }
+        if let Some(routed) = self.route() {
+            self.set_session_draft(&routed, Selection { model: target.clone(), variant: selection.variant.clone() });
+        } else {
+            let Some(agent) = self.agent() else { return };
+            let key = self.location_agent_key(&agent.id.0);
+            self.state.borrow_mut().new_session.insert(key, target.clone());
+        }
+        let variant = selection.variant.unwrap_or_else(|| "default".into());
+        self.state.borrow_mut().preference.variant.insert(target.key(), variant);
+        self.notify();
+    }
+
     pub fn set_variant(&self, value: Option<&str>) {
         let Some(current) = self.selection() else { return };
         if let Some(routed) = self.route() {
@@ -952,7 +980,7 @@ fn listed(data: Option<&LocationData>) -> impl Iterator<Item = &AgentInfo> + Clo
     primary(data).filter(|agent| !agent.hidden)
 }
 
-/// Any stored or detected connection, or a listed provider with models beyond the keyless OpenCode catalog, such as
+/// Any stored or detected connection, or a listed provider with models beyond the keyless CyberCode catalog, such as
 /// one declared only in config. Matches `hasConnectedProvider` in `packages/tui/src/util/connected-provider.ts`.
 pub fn has_connected_provider(
     integrations: &[IntegrationInfo],
@@ -1008,7 +1036,7 @@ mod tests {
         let cases = [
             ("nothing listed", vec![], vec![], vec![], false),
             (
-                "only OpenCode's keyless models",
+                "only CyberCode's keyless models",
                 vec![integration(json!([]))],
                 providers.clone(),
                 vec![opencode.clone()],

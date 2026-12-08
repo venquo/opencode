@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import type { OpenCodeEvent } from "@opencode/client/promise"
+import type { CyberCodeEvent, JsonValue } from "@opencode/client/promise"
 
 export type SseConnectionRecord = {
   id: number
@@ -28,7 +28,7 @@ export type SseEventOptions = {
   marker?: string
 }
 
-export type SseTransport<T extends OpenCodeEvent> = {
+export type SseTransport<T extends CyberCodeEvent> = {
   server: string
   waitForConnection(options?: { after?: number; timeout?: number }): Promise<SseConnectionRecord>
   send(payload: T, options?: SseEventOptions): Promise<SseDeliveryAcknowledgement>
@@ -52,12 +52,12 @@ type BrowserCommand<T> =
 
 // Keyed by server origin so every installed server keeps its own connections and commands.
 type BrowserTransport = Window & {
-  __testSseTransports?: Record<string, { command: (command: BrowserCommand<unknown>) => unknown }>
+  __testSseTransports?: Record<string, { command: (command: BrowserCommand<JsonValue>) => JsonValue }>
 }
 
 // `keepalive` (default true) writes an SSE comment every 15 s like the real server, so long scenarios do not trip the
 // client's stall watchdog. Set it to false only to test that watchdog.
-export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEvent>(
+export async function installSseTransport<T extends CyberCodeEvent = CyberCodeEvent>(
   page: Page,
   options: { server: string; retry?: number; keepalive?: boolean },
 ): Promise<SseTransport<T>> {
@@ -96,13 +96,14 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
 
       const marker = (label?: string) => {
         if (!label) return
+        // SAFETY: the visual stability probe installs this global before the app boots.
         const probe = (window as ProbeWindow).__visualStabilityProbe
 
         if (!probe) return
         probe.markers.push({ at: performance.now() - probe.startedAt, label })
       }
 
-      const frame = (payload: unknown, eventOptions: SseEventOptions = {}) =>
+      const frame = (payload: JsonValue, eventOptions: SseEventOptions = {}) =>
         [
           eventOptions.event === undefined ? "" : `event: ${eventOptions.event}\n`,
           eventOptions.id === undefined ? "" : `id: ${eventOptions.id}\n`,
@@ -116,14 +117,15 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
         chunkCount: number,
         eventID?: string,
       ): SseDeliveryAcknowledgement => {
-        const acknowledgement = {
+        const acknowledgement: SseDeliveryAcknowledgement = {
           deliveryID: ++nextDeliveryID,
           connectionID: connection.id,
           bytes,
           chunkCount,
           deliveredAt: performance.now(),
-          ...(eventID === undefined ? {} : { eventID }),
         }
+
+        if (eventID !== undefined) acknowledgement.eventID = eventID
 
         acknowledgements.push(acknowledgement)
 
@@ -194,6 +196,7 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
         return acknowledge(connection, encoded[0]!.bytes.byteLength, output.length, encoded[0]!.delivery.options?.id)
       }
 
+      // SAFETY: only this script installs the transport global, in the declared shape.
       const host = window as BrowserTransport
       host.__testSseTransports = { ...host.__testSseTransports, [server]: { command } }
 
@@ -205,6 +208,7 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
 
         const id = ++nextConnectionID
 
+        // SAFETY: `record` is filled in by the stream's `start` callback before the app can read it.
         const record = {
           id,
           url: url.href,
@@ -265,14 +269,17 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
     { server, retry: options.retry, keepalive: options.keepalive !== false },
   )
 
+  // SAFETY: the page script's `command` answers with the payload each command type declares.
   const command = <Result>(input: BrowserCommand<T>) =>
     page.evaluate(
       ({ server, input }) => {
+        // SAFETY: installed by `installSseTransport` before this page script runs.
         const transport = (window as BrowserTransport).__testSseTransports?.[server]
 
         if (!transport) throw new Error(`SSE transport for ${server} was not installed before page load`)
 
-        return transport.command(input as BrowserCommand<unknown>)
+        // SAFETY: this module is the only writer of the transport, and every payload it sends is JSON.
+        return transport.command(input as BrowserCommand<JsonValue>)
       },
       { server, input },
     ) as Promise<Result>
@@ -282,7 +289,9 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
     async waitForConnection(input = {}) {
       const connection = await page.waitForFunction(
         ({ server, after }) => {
+          // SAFETY: installed by `installSseTransport` before this page script runs.
           const transport = (window as BrowserTransport).__testSseTransports?.[server]
+          // SAFETY: the `connections` command always answers with the connection records.
           const connections = transport?.command({ type: "connections" }) as SseConnectionRecord[] | undefined
 
           return connections?.findLast((connection) => connection.id > after && connection.endedAt === undefined)
@@ -328,7 +337,7 @@ export async function installSseTransport<T extends OpenCodeEvent = OpenCodeEven
     writeRaw(value, cuts, marker) {
       return command({
         type: "raw",
-        bytes: Array.from(typeof value === "string" ? new TextEncoder().encode(value) : value),
+        bytes: Array.from(value instanceof Uint8Array ? value : new TextEncoder().encode(value)),
         cuts: cuts ? [...cuts] : undefined,
         marker,
       })

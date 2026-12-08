@@ -105,6 +105,12 @@ async function record(name: string, file: string) {
   // Disposed before the app: a request still held when a step fails is answered, so the app can close.
   await using _held = { [Symbol.asyncDispose]: async () => waiting.forEach((held) => held.go()) }
   await setup.ready
+  // The startup indicator appears 500 ms after mount when the plugins are not ready, hides 3 s after they are, and
+  // shifts the home up a row while it shows. The Rust TUI has none, so record once it is gone, however slow the
+  // machine is.
+  await Bun.sleep(600)
+  for (let tries = 0; tries < 500 && /Finishing startup…|Loading plugins…/.test(setup.captureCharFrame()); tries++)
+    await Bun.sleep(20)
   const started = Date.now()
   const steps: (Step & { fixture?: string })[] = []
   for (const [stepIndex, step] of scenario.steps.entries()) {

@@ -3,8 +3,8 @@ import { makeMemoryDriver } from "@opencode/core/environment/index"
 import { WorkspaceDriver } from "@opencode/core/workspace/driver"
 import { Effect } from "effect"
 import { makeDurableObjectStorage } from "../../core/test/fixture/durable-object-storage"
-import { OpenCodeWorkerd } from "../src/workerd"
-import { OpenCodeWorkerd as OpenCodeWorkerdEffect } from "../src/effect/workerd"
+import { CyberCodeWorkerd } from "../src/workerd"
+import { CyberCodeWorkerd as CyberCodeWorkerdEffect } from "../src/effect/workerd"
 
 const authorization = { authorization: `Basic ${btoa("opencode:secret")}` }
 const info = (headers?: Record<string, string>) => new Request("http://opencode.local/api/info", { headers })
@@ -54,8 +54,8 @@ function recordingDriver() {
   return { driver, calls }
 }
 
-test("OpenCodeWorkerd serves the API behind its password and site checks, and machine-link upgrades", async () => {
-  await using opencode = await OpenCodeWorkerd.create({
+test("CyberCodeWorkerd serves the API behind its password and site checks, and machine-link upgrades", async () => {
+  await using opencode = await CyberCodeWorkerd.create({
     storage: makeDurableObjectStorage(),
     password: "secret",
     app: { version: "sdk-workerd" },
@@ -80,11 +80,11 @@ test("OpenCodeWorkerd serves the API behind its password and site checks, and ma
   await opencode.alarm()
 })
 
-test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and workspaceProviders", async () => {
+test("Effect CyberCodeWorkerd serves fetch behind its password, CORS origins, and workspaceProviders", async () => {
   const { driver, calls } = recordingDriver()
   await Effect.runPromise(
     Effect.gen(function* () {
-      const opencode = yield* OpenCodeWorkerdEffect.create({
+      const opencode = yield* CyberCodeWorkerdEffect.create({
         storage: makeDurableObjectStorage(),
         password: "secret",
         cors: ["https://app.example"],
@@ -127,7 +127,7 @@ test("Effect OpenCodeWorkerd serves fetch behind its password, CORS origins, and
   )
 })
 
-test("OpenCodeWorkerd with state accepts machine links for hibernation and closes on wake what it cannot resume", async () => {
+test("CyberCodeWorkerd with state accepts machine links for hibernation and closes on wake what it cannot resume", async () => {
   const closed: string[] = []
   const socket = (name: string) => {
     const made = {
@@ -145,7 +145,7 @@ test("OpenCodeWorkerd with state accepts machine links for hibernation and close
   const tags: string[][] = []
   // Cut during its handshake before the object hibernated, so nothing was saved to resume it from.
   const handshaking = socket("handshaking")
-  await using opencode = await OpenCodeWorkerd.create({
+  await using opencode = await CyberCodeWorkerd.create({
     storage: makeDurableObjectStorage(),
     state: {
       acceptWebSocket: (_socket, accepted = []) => void tags.push(accepted),

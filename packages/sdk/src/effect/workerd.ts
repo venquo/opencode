@@ -1,10 +1,10 @@
-export * as OpenCodeWorkerd from "./workerd"
+export * as CyberCodeWorkerd from "./workerd"
 
 import { Effect, Layer } from "effect"
 import type { Config, Scope } from "effect"
 import { EffectSdk } from "../internal/effect"
 import { WorkerdProfile } from "../internal/workerd"
-import { OpenCode } from "./opencode"
+import { CyberCode } from "./opencode"
 
 export type {
   Configuration,
@@ -15,10 +15,10 @@ export type {
 } from "../internal/workerd"
 
 export interface CreateOptions<R = never> extends WorkerdProfile.Options {
-  readonly log?: OpenCode.CreateOptions["log"]
-  readonly plugins?: OpenCode.CreateOptions["plugins"]
-  readonly workspaceProviders?: OpenCode.CreateOptions["workspaceProviders"]
-  readonly instances?: OpenCode.CreateOptions<R>["instances"]
+  readonly log?: CyberCode.CreateOptions["log"]
+  readonly plugins?: CyberCode.CreateOptions["plugins"]
+  readonly workspaceProviders?: CyberCode.CreateOptions["workspaceProviders"]
+  readonly instances?: CyberCode.CreateOptions<R>["instances"]
 }
 
 /**
@@ -30,7 +30,7 @@ export interface CreateOptions<R = never> extends WorkerdProfile.Options {
  */
 export type Hibernation = WorkerdProfile.Hibernation
 
-export type Interface = OpenCode.Interface &
+export type Interface = CyberCode.Interface &
   Hibernation & {
     /**
      * Serves a request from outside the Durable Object, as `ServerWorkerd.create`'s handler does: `/api/*` and the
@@ -66,8 +66,8 @@ export const create = <R = never>(
 
 export const layer = <R = never>(
   options: CreateOptions<R>,
-): Layer.Layer<OpenCode.Service, Config.ConfigError | Error, Exclude<R, Scope.Scope>> =>
-  Layer.effect(OpenCode.Service, create(options))
+): Layer.Layer<CyberCode.Service, Config.ConfigError | Error, Exclude<R, Scope.Scope>> =>
+  Layer.effect(CyberCode.Service, create(options))
 
 /** @deprecated Use `Scope.Scope` from `effect`. Removed in the next minor. */
 export type Requirements = Scope.Scope

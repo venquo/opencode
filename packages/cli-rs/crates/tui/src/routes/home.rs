@@ -6,10 +6,9 @@ use super::RouteView;
 
 use crate::prelude::*;
 
-pub(crate) const LOGO_LEFT: [&str; 4] =
-    ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"];
-pub(crate) const LOGO_RIGHT: [&str; 4] =
-    ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"];
+pub(crate) const LOGO_LEFT: [&str; 3] =
+    ["█▀▀▀ █_█_ █▀▀▄ █▀▀▀ █▀▀▄", "█___ _█__ █▀▀▄ █▀▀▀ █▀▀▄", "▀▀▀▀ _█__ ▀▀▀▀ ▀▀▀▀ ▀_▀_"];
+pub(crate) const LOGO_RIGHT: [&str; 3] = ["█▀▀▀ █▀▀█ █▀▀▄ █▀▀▀", "█___ █__█ █__█ █▀▀▀", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"];
 pub(crate) const GO_RIGHT: [&str; 4] = ["    ", "█▀▀█", "█__█", "▀▀▀▀"];
 
 pub struct Home {
@@ -142,12 +141,12 @@ pub(crate) fn paint_logo(app: &App, logo: &View, theme: &Theme, width: u16, heig
     if height < 12 {
         return;
     }
-    if width < 22 {
+    if width < 30 {
         GO_RIGHT[1..].iter().for_each(|right| line(None, Some(right)));
         return;
     }
-    if width < 44 {
-        LOGO_LEFT[1..].iter().for_each(|left| line(Some(left), None));
+    if width < 58 {
+        LOGO_LEFT.iter().for_each(|left| line(Some(left), None));
         LOGO_RIGHT.iter().for_each(|right| line(None, Some(right)));
         return;
     }

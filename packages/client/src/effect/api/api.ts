@@ -35,7 +35,7 @@ import type { Credential } from "@opencode/schema/credential"
 import type { PermissionSaved } from "@opencode/schema/permission-saved"
 import type { FileSystem } from "@opencode/schema/filesystem"
 import type { Command } from "@opencode/schema/command"
-import type { OpenCodeEvent } from "@opencode/protocol/groups/event"
+import type { CyberCodeEvent } from "@opencode/protocol/groups/event"
 import type { Pty } from "@opencode/schema/pty"
 import type { BlobStore } from "@opencode/schema/blob-store"
 import type { Automation } from "@opencode/schema/automation"
@@ -2219,7 +2219,7 @@ export type EventSubscribeInput = {
       >
     | undefined
 }
-export type EventSubscribeOutput = OpenCodeEvent
+export type EventSubscribeOutput = CyberCodeEvent
 export type EventSubscribeOperation<E = never> = (input?: EventSubscribeInput) => Stream.Stream<EventSubscribeOutput, E>
 
 export interface EventApi<E = never> {

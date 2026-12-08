@@ -143,8 +143,8 @@ await Effect.runPromise(
           typeReferences: effectTypeReferences,
           outputTypes: {
             "event.subscribe": {
-              name: "OpenCodeEvent",
-              import: 'import type { OpenCodeEvent } from "@opencode/protocol/groups/event"',
+              name: "CyberCodeEvent",
+              import: 'import type { CyberCodeEvent } from "@opencode/protocol/groups/event"',
             },
           },
         }),

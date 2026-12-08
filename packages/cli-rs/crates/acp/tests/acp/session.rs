@@ -35,24 +35,24 @@ async fn initialize_advertises_capabilities_and_offers_terminal_auth_only_when_a
                 "sessionCapabilities": { "additionalDirectories": {}, "close": {}, "delete": {}, "fork": {}, "list": {}, "resume": {} },
                 "_meta": { "opencode/child-session-updates": true },
             },
-            "agentInfo": { "name": "OpenCode" },
+            "agentInfo": { "name": "CyberCode" },
             "_meta": { "steering": { "supported": true } },
         }),
     );
     assert_eq!(
         plain["authMethods"],
-        json!([{ "id": "opencode-login", "name": "Login with opencode", "description": "Run `opencode auth login` in the terminal" }])
+        json!([{ "id": "opencode-login", "name": "Login with opencode", "description": "Run `cybercode auth login` in the terminal" }])
     );
     assert_eq!(
         terminal["authMethods"][0]["_meta"],
-        json!({ "terminal-auth": { "command": "opencode", "args": ["auth", "login"], "label": "OpenCode Login" } })
+        json!({ "terminal-auth": { "command": "opencode", "args": ["auth", "login"], "label": "CyberCode Login" } })
     );
     assert_eq!(
         standard["authMethods"],
         json!([{
             "id": "opencode-login",
             "name": "Login with opencode",
-            "description": "Run `opencode auth login` in the terminal",
+            "description": "Run `cybercode auth login` in the terminal",
             "type": "terminal",
             "args": ["--login"],
         }])

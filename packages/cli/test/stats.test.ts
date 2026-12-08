@@ -99,7 +99,7 @@ describe("stats rendering", () => {
     expect(output).toContain("+1 more tool")
   })
 
-  test("uses the OpenCode palette in color mode", () => {
+  test("uses the CyberCode palette in color mode", () => {
     const output = renderStats(stats, options({ color: true }))
     expect(output).toContain("\x1b[1;36m")
     expect(output).not.toContain("38;5;45")

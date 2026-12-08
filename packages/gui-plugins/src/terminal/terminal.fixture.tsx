@@ -1,4 +1,4 @@
-import { OpenCode } from "@opencode/client/promise"
+import { CyberCode } from "@opencode/client/promise"
 import { ThemeProvider } from "@opencode/ui/theme/context"
 import { createSignal } from "solid-js"
 import { render } from "solid-js/web"
@@ -33,7 +33,7 @@ export function mountTerminal(input: { url: string; ptyID: string }) {
     id: input.url,
     name: input.url,
     url: input.url,
-    client: OpenCode.make({ baseUrl: input.url }),
+    client: CyberCode.make({ baseUrl: input.url }),
     local: true,
     builtin: false,
     compatible: true,

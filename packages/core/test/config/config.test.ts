@@ -412,7 +412,7 @@ describe("Config", () => {
       JSON.parse(
         ConfigDiscovery.stripPreferenceMetadata(
           JSON.stringify({
-            PayloadDisplayName: "OpenCode",
+            PayloadDisplayName: "CyberCode",
             PayloadIdentifier: "ai.opencode.managed",
             PayloadType: "ai.opencode.managed",
             PayloadUUID: "00000000-0000-0000-0000-000000000000",
@@ -913,7 +913,7 @@ describe("Config", () => {
       Effect.gen(function* () {
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const file = path.join(real, process.platform === "linux" ? "opencode.json" : "OpenCode.JSON")
+        const file = path.join(real, process.platform === "linux" ? "opencode.json" : "CyberCode.JSON")
         yield* Effect.promise(async () => {
           await fs.mkdir(real)
           await fs.symlink(real, link, "junction")

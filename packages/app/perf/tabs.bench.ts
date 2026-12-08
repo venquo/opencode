@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test"
 import { bench, web, type Case } from "@hona/strobe"
 import { pageMessagesFrom, sessionHref } from "../e2e/utils/app"
 import { expected, messages } from "../e2e/utils/markdown-sessions"
-import { mockOpenCodeServer, type MockSession } from "../e2e/utils/mock-server"
+import { mockCyberCodeServer, type MockSession } from "../e2e/utils/mock-server"
 import { fixture, installTimelineSettings } from "../e2e/utils/session-fixture"
 import { reviewDiffs } from "./fixtures/diffs"
 import { openReview, review } from "./fixtures/review"
@@ -110,7 +110,7 @@ export default bench({
 
   targets: {
     web: web({
-      expect: { title: "OpenCode" },
+      expect: { title: "CyberCode" },
       viewport: { width: 1440, height: 900 },
       async prepare(ctx) {
         const { setupKey: setup, url } = ctx
@@ -118,7 +118,7 @@ export default bench({
         const page = cached(ctx)
 
         if (exported && setup.export) return mockExport(page, server, exported)
-        await mockOpenCodeServer(page, {
+        await mockCyberCodeServer(page, {
           server,
           sessions: fixture.sessions,
           provider: setup.catalog ? catalog(1_200) : fixture.provider,
@@ -200,7 +200,7 @@ async function mockExport(page: Page, server: string, session: NonNullable<typeo
       message.type === "assistant" && message.content.some((part) => part.type === "text" && part.text.trim()),
   )
 
-  await mockOpenCodeServer(page, {
+  await mockCyberCodeServer(page, {
     server,
     directory,
     project: {

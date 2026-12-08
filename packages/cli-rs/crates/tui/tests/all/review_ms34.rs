@@ -132,7 +132,7 @@ fn catalogs(directory: &str, query: Option<&str>) -> Vec<MemoryRoute> {
     let list = |data: Value| json!({ "location": location_at(directory), "data": data });
     let models = json!([model("opencode", "big", "Big Pickle", 10.0), model("demo", "other", "Other Model", 1.0)]);
     let providers = json!([
-        { "id": "opencode", "name": "OpenCode", "integrationID": "opencode", "activation": "auto", "package": "@ai-sdk/test" },
+        { "id": "opencode", "name": "CyberCode", "integrationID": "opencode", "activation": "auto", "package": "@ai-sdk/test" },
         { "id": "demo", "name": "Demo", "activation": "auto", "package": "@ai-sdk/test" },
     ]);
     let agents = json!([
@@ -337,7 +337,7 @@ fn tui_prompt_append_appends_to_the_prompt_of_the_current_location() {
 fn console_limits_load_show_in_the_prompt_reload_after_a_turn_and_warn_once() {
     let h = mount(session_route("ses_a"), Args::default(), animations_off());
     h.wait_for("Fix the parser");
-    // Big Pickle is served by OpenCode Console, so its limits load without opening `/models` or `/usage`.
+    // Big Pickle is served by CyberCode Console, so its limits load without opening `/models` or `/usage`.
     h.wait("the limits", || h.count("GET", LIMITS) == 1);
     h.wait_for("$5 left");
     h.wait_for("Running low on Big Pickle");

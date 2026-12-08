@@ -629,7 +629,18 @@ fn export_saves_markdown_or_sanitized_json_and_shows_the_path() {
     assert!(take_export(".md", "ses_export_tmp").is_none());
     let markdown = take_export_in(&temp, ".md", "ses_export_tmp").expect("the export in the temporary directory");
     assert!(markdown.starts_with("# Fix the parser\n"), "{markdown}");
-    assert!(screen.contains(&format!("Saved to {}", temp.join("session-").display())), "{screen}");
+    // The toast wraps the path at its width, and where it wraps depends on where the temporary directory sits.
+    let saved = screen.find("Saved to ").expect("the saved-path toast");
+    let column = saved - screen[..saved].rfind('\n').map_or(0, |newline| newline + 1);
+    let shown: String = screen
+        .lines()
+        .skip_while(|line| !line.contains("Saved to "))
+        .map(|line| line.get(column..).unwrap_or("").trim_end())
+        .take_while(|tail| !tail.is_empty())
+        .collect();
+    // A wrapped segment keeps the indentation of its own row, so close the gap a separator left open.
+    let shown = shown.replace("\\ ", "\\").replace("/ ", "/");
+    assert!(shown.contains(&format!("Saved to {}", temp.join("session-").display())), "{screen}");
 }
 
 /// The fixtures are the `new-designs` dialogs, the only design the Rust TUI draws.

@@ -396,11 +396,11 @@ const asset = Media.url("https://files.example.com/report.pdf", {
 await ai.write(asset, "./report.pdf") // also ai.bytes(asset), ai.base64(asset), ai.dataUrl(asset), ai.chunks(asset), ai.materialize(asset)
 ```
 
-## OpenCode
+## CyberCode
 
-`opencode()` is OpenCode's pay-as-you-go API, authenticated with `OPENCODE_API_KEY`. A [bundled](#bundled-models) model
+`opencode()` is CyberCode's pay-as-you-go API, authenticated with `OPENCODE_API_KEY`. A [bundled](#bundled-models) model
 uses the API models.dev recommends for it; any other model defaults to Chat Completions. Name another API with `{ api }`.
-Each API reaches its own OpenCode endpoint with the auth header it expects.
+Each API reaches its own CyberCode endpoint with the auth header it expects.
 
 ```ts
 import { opencode } from "@opencode/ai/providers"
@@ -457,7 +457,7 @@ const program = Effect.gen(function* () {
 
 Effort lowers to `reasoning.effort`; `reasoning.enabled` and `reasoning.summary` are also available.
 Supported effort levels and toggles depend on the selected model. Omitted controls preserve its defaults.
-Venice's added system prompt is disabled by default, matching the previous OpenCode Venice SDK behavior.
+Venice's added system prompt is disabled by default, matching the previous CyberCode Venice SDK behavior.
 
 Replay complete assistant messages to retain signed/encrypted reasoning and Gemini thought
 signatures, including per-tool signatures. Venice's encrypted scalar trailers are excluded from visible
@@ -537,7 +537,7 @@ cloudflareWorkersAI({ accountId }).decision("@cf/cloudflare/clef")
 cloudflareAIGateway({ accountId }).decision("typesafe/jev")
 ```
 
-OpenAI and Vercel AI Gateway use OpenAI's `/v1/decisions` API. TypeSafe, OpenCode, OpenRouter, Baseten and
+OpenAI and Vercel AI Gateway use OpenAI's `/v1/decisions` API. TypeSafe, CyberCode, OpenRouter, Baseten and
 DigitalOcean use System One (`/systemone`), and Cloudflare sends the System One body through `/ai/run`.
 
 ## Embeddings
@@ -1370,7 +1370,7 @@ const provider = openai({ apiKey: process.env.OPENAI_API_KEY })
 const program = Effect.gen(function* () {
   const response = yield* ai.speech.generate({
     model: provider.speech("gpt-4o-mini-tts"),
-    text: "Hello from OpenCode.",
+    text: "Hello from CyberCode.",
     voice: "coral",
     format: "mp3",
     instructions: "Warm and unhurried.",
@@ -1384,7 +1384,7 @@ const program = Effect.gen(function* () {
 const events = ai.speech
   .stream({
     model: elevenlabs({ apiKey }).speech("eleven_flash_v2_5"),
-    text: "Hello from OpenCode.",
+    text: "Hello from CyberCode.",
     voice: "JBFqnCBsd6RMkjVDRZzb",
     format: "pcm",
     timestamps: true,
@@ -1430,10 +1430,10 @@ The promise client mirrors the Effect API; `ai.speech.stream` is an `AsyncIterab
 ```ts
 import { ai } from "@opencode/ai"
 
-const response = await ai.speech.generate({ model, text: "Hello from OpenCode.", voice: "coral" })
+const response = await ai.speech.generate({ model, text: "Hello from CyberCode.", voice: "coral" })
 await ai.write(response.audio, "hello.mp3")
 
-for await (const event of ai.speech.stream({ model, text: "Hello from OpenCode.", voice: "coral" })) {
+for await (const event of ai.speech.stream({ model, text: "Hello from CyberCode.", voice: "coral" })) {
   if (event.type === "audio-delta") player.write(event.chunk)
 }
 ```
@@ -1466,7 +1466,7 @@ const program = Effect.gen(function* () {
     diarize: true,
     timestamps: "word",
   })
-  response.text // "Hello from OpenCode."
+  response.text // "Hello from CyberCode."
   response.segments // [{ text, startSeconds, endSeconds, speaker: "0" }]
   response.words // [{ text, startSeconds, endSeconds, speaker, confidence }]
   response.language // the provider's own value, lowercased ("en", "eng", "english", "en_us")
@@ -1871,7 +1871,7 @@ const gateway = cloudflareAIGateway({ accountId, gatewayApiKey: process.env.CLOU
 
 For a provider that needs no key, such as a local server, pass `apiKey: false`: the package skips the environment lookup and sends no auth header (Amazon Bedrock and Google Vertex keep their own auth).
 
-Included LLM providers: OpenAI, Anthropic, Google (Gemini), Google Vertex, Amazon Bedrock (Converse and Mantle), Azure OpenAI, Alibaba, Baseten, Cerebras, Cohere, Cloudflare AI Gateway, Cloudflare Workers AI, DeepInfra, DeepSeek, DigitalOcean, Fireworks, Groq, Meta, MiniMax, Mistral, Moonshot, OpenRouter, TogetherAI, Venice, Vercel AI Gateway, xAI, Z.ai, and Z.ai Coding Plan. TypeSafe AI exposes decision models only. OpenCode serves every API format its models use (see [OpenCode](#opencode)). Generic Chat Completions, Responses, and Anthropic Messages-compatible entrypoints support custom endpoints.
+Included LLM providers: OpenAI, Anthropic, Google (Gemini), Google Vertex, Amazon Bedrock (Converse and Mantle), Azure OpenAI, Alibaba, Baseten, Cerebras, Cohere, Cloudflare AI Gateway, Cloudflare Workers AI, DeepInfra, DeepSeek, DigitalOcean, Fireworks, Groq, Meta, MiniMax, Mistral, Moonshot, OpenRouter, TogetherAI, Venice, Vercel AI Gateway, xAI, Z.ai, and Z.ai Coding Plan. TypeSafe AI exposes decision models only. CyberCode serves every API format its models use (see [CyberCode](#opencode)). Generic Chat Completions, Responses, and Anthropic Messages-compatible entrypoints support custom endpoints.
 
 Each named provider owns its module, endpoint and authentication. Providers with the same wire format share the protocol module's API:
 

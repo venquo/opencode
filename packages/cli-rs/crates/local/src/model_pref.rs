@@ -130,6 +130,30 @@ pub fn cycle_variant(current: Option<&str>, variants: &[&str]) -> Option<String>
     named.get(index + 1).map(|v| v.to_string())
 }
 
+/// Sable Flash has a faster twin under the hood. Turbo moves between the two while keeping the provider and variant.
+pub const TURBO_PROVIDER: &str = "opencode";
+pub const TURBO_OFF: &str = "sable-flash";
+pub const TURBO_ON: &str = "sable-flash-v2";
+
+/// `turboFor`: `Some(false)` on Flash, `Some(true)` on its faster twin, `None` on every other model.
+pub fn turbo_for(provider_id: &str, model_id: &str) -> Option<bool> {
+    if provider_id != TURBO_PROVIDER {
+        return None;
+    }
+    if model_id == TURBO_OFF {
+        return Some(false);
+    }
+    if model_id == TURBO_ON {
+        return Some(true);
+    }
+    None
+}
+
+/// `turboTarget`: the model on the other side of the Turbo switch.
+pub fn turbo_target(model_id: &str) -> &'static str {
+    if model_id == TURBO_ON { TURBO_OFF } else { TURBO_ON }
+}
+
 /// `createModelPreferenceRepository(<state>/model.json)`.
 #[derive(Clone, Debug)]
 pub struct ModelPreferences {
@@ -225,6 +249,16 @@ mod tests {
         assert_eq!(cycle_variant(Some("high"), &variants), None);
         assert_eq!(cycle_variant(Some("gone"), &variants), None);
         assert_eq!(cycle_variant(None, &["default"]), None);
+    }
+
+    #[test]
+    fn turbo_applies_only_to_sable_flash_and_swaps_the_two_twins() {
+        assert_eq!(turbo_for("opencode", "sable-flash"), Some(false));
+        assert_eq!(turbo_for("opencode", "sable-flash-v2"), Some(true));
+        assert_eq!(turbo_for("opencode", "sable-code"), None);
+        assert_eq!(turbo_for("other", "sable-flash"), None);
+        assert_eq!(turbo_target("sable-flash"), "sable-flash-v2");
+        assert_eq!(turbo_target("sable-flash-v2"), "sable-flash");
     }
 
     #[test]

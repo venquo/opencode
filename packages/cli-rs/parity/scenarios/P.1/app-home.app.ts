@@ -9,7 +9,7 @@ export default defineApp({
     {
       checkpoint: "home",
       until: "app plugin: app",
-      masks: [HOME_PLACEHOLDER],
+      masks: [{ ...HOME_PLACEHOLDER, y: 15 }],
     },
   ],
 })

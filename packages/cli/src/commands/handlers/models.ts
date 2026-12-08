@@ -1,4 +1,4 @@
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { Service } from "@opencode/client/effect/service"
 import { Effect } from "effect"
 import { EOL } from "node:os"
@@ -11,7 +11,7 @@ export default Runtime.handler(
   Commands.commands.models,
   Effect.fn("cli.models")(function* () {
     const server = yield* ServerConnection.resolve()
-    const client = OpenCode.make({
+    const client = CyberCode.make({
       baseUrl: server.endpoint.url,
       headers: Service.headers(server.endpoint),
     })

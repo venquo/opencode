@@ -1,6 +1,12 @@
 import { expect, type Page, type Request } from "@playwright/test"
-import type { SessionMessageInfo } from "@opencode/client/promise"
+import type { JsonValue, SessionMessageInfo } from "@opencode/client/promise"
 import { base64Encode, checksum } from "@opencode/util/encode"
+
+// The seeded values are JSON, but a `TabSeed` and a server entry may also be a bare string, and the
+// browser storage boundary only distinguishes them at runtime.
+// SAFETY: `typeof x === "string"` is exactly the check these fixtures make on their own inputs and on
+// stored JSON; nothing wider is passed through.
+/* oxlint-disable anti-slop/no-runtime-typeof -- see SAFETY above */
 
 // The mocked default server. Production builds connect to their own origin, so CI points this at the app.
 export const SERVER = `http://${process.env.PLAYWRIGHT_SERVER_HOST ?? "127.0.0.1"}:${process.env.PLAYWRIGHT_SERVER_PORT ?? "4096"}`
@@ -47,12 +53,12 @@ export type SeedInput = {
   // A string is a session ID on the default server.
   tabs?: TabSeed[]
   // Keyed by session ID on the default server.
-  panes?: Record<string, Record<string, unknown>>
-  settings?: Record<string, unknown>
+  panes?: Record<string, Record<string, JsonValue>>
+  settings?: Record<string, JsonValue>
   locale?: string
   theme?: { id: string; scheme: "light" | "dark" }
   // Any other storage key. Strings are written as is, other values as JSON.
-  storage?: Record<string, unknown>
+  storage?: Record<string, JsonValue>
 }
 
 const seeds = { next: 0 }
@@ -67,14 +73,14 @@ export async function seed(page: Page, input: SeedInput) {
       if (sessionStorage.getItem(marker)) return
       sessionStorage.setItem(marker, "1")
 
-      const plain = (value: unknown): value is Record<string, unknown> =>
+      const plain = (value: JsonValue): value is Record<string, JsonValue> =>
         !!value && typeof value === "object" && !Array.isArray(value)
 
       entries.forEach(([key, value, merge]) => {
-        const current: unknown = merge ? JSON.parse(localStorage.getItem(key) ?? "null") : undefined
+        const current: JsonValue = merge ? JSON.parse(localStorage.getItem(key) ?? "null") : null
 
         if (!plain(current)) return localStorage.setItem(key, value)
-        const next: Record<string, unknown> = JSON.parse(value)
+        const next: Record<string, JsonValue> = JSON.parse(value)
 
         const merged = Object.entries({ ...current, ...next }).map(([field, item]) => {
           const before = current[field]
@@ -91,33 +97,38 @@ export async function seed(page: Page, input: SeedInput) {
 }
 
 function storageEntries(input: SeedInput): [string, string, boolean][] {
-  const server = {
-    ...(input.usedProjects ? { usedProjectIDs: input.usedProjects } : {}),
-    ...(input.legacyProjects ? { projects: input.legacyProjects } : {}),
-    ...(input.servers
-      ? {
-          list: input.servers.map((item) =>
-            typeof item === "string" ? item : { type: "http", displayName: item.name, http: { url: item.url } },
-          ),
-        }
-      : {}),
+  const server: Record<string, JsonValue> = {}
+
+  if (input.usedProjects) server.usedProjectIDs = input.usedProjects
+
+  if (input.legacyProjects) server.projects = input.legacyProjects
+
+  if (input.servers)
+    server.list = input.servers.map((item) =>
+      typeof item === "string" ? item : { type: "http", displayName: item.name, http: { url: item.url } },
+    )
+
+  const values: Record<string, JsonValue> = {}
+
+  if (Object.keys(server).length) values["opencode.global.dat:server"] = server
+
+  if (input.tabs) values["opencode.window.browser.dat:tabs"] = input.tabs.map(tabEntry)
+
+  if (input.panes)
+    values["opencode.window.browser.dat:tabs.panes"] = Object.fromEntries(
+      Object.entries(input.panes).map(([sessionID, pane]) => [tabKey(sessionID), pane]),
+    )
+
+  if (input.settings) values["settings.v3"] = input.settings
+
+  if (input.locale) values["opencode.global.dat:language"] = { locale: input.locale }
+
+  if (input.theme) {
+    values["opencode-theme-id"] = input.theme.id
+    values["opencode-color-scheme"] = input.theme.scheme
   }
 
-  const values: Record<string, unknown> = {
-    ...(Object.keys(server).length ? { "opencode.global.dat:server": server } : {}),
-    ...(input.tabs ? { "opencode.window.browser.dat:tabs": input.tabs.map(tabEntry) } : {}),
-    ...(input.panes
-      ? {
-          "opencode.window.browser.dat:tabs.panes": Object.fromEntries(
-            Object.entries(input.panes).map(([sessionID, pane]) => [tabKey(sessionID), pane]),
-          ),
-        }
-      : {}),
-    ...(input.settings ? { "settings.v3": input.settings } : {}),
-    ...(input.locale ? { "opencode.global.dat:language": { locale: input.locale } } : {}),
-    ...(input.theme ? { "opencode-theme-id": input.theme.id, "opencode-color-scheme": input.theme.scheme } : {}),
-    ...input.storage,
-  }
+  if (input.storage) Object.assign(values, input.storage)
 
   return Object.entries(values).map(([key, value]) => [
     key,
@@ -134,7 +145,7 @@ function tabEntry(tab: TabSeed) {
   return { type: "draft", draftID: tab.draft, server: tab.server ?? SERVER, directory: tab.directory }
 }
 
-export function project(input: { id: string; directory: string; name?: string } & Record<string, unknown>) {
+export function project(input: { id: string; directory: string; name?: string } & Record<string, JsonValue>) {
   const { directory, ...rest } = input
 
   return {
@@ -143,6 +154,7 @@ export function project(input: { id: string; directory: string; name?: string } 
     name: directory.split(/[\\/]/).at(-1),
     vcs: "git",
     time: { created: T0, updated: T0, active: T0 },
+    // SAFETY: the generated project starts with no sandboxes; scenarios add them through `rest`.
     sandboxes: [] as string[],
     ...rest,
   }
@@ -151,7 +163,7 @@ export function project(input: { id: string; directory: string; name?: string } 
 export function session(
   input: { id: string; directory: string; title?: string; projectID?: string; created?: number } & Record<
     string,
-    unknown
+    JsonValue
   >,
 ) {
   const { created = T0, ...rest } = input
@@ -165,7 +177,7 @@ export function session(
   }
 }
 
-export type ModelSeed = { id: string; name: string } & Record<string, unknown>
+export type ModelSeed = { id: string; name: string } & Record<string, JsonValue>
 
 // A connected `opencode` provider whose first model is the default.
 export function provider(...models: ModelSeed[]) {
@@ -175,7 +187,7 @@ export function provider(...models: ModelSeed[]) {
     all: [
       {
         id: "opencode",
-        name: "OpenCode",
+        name: "CyberCode",
         models: Object.fromEntries(all.map((model) => [model.id, { limit: { context: 200_000 }, ...model }])),
       },
     ],

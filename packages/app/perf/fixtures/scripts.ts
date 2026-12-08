@@ -27,7 +27,7 @@ export function scriptTools(): SessionMessageAssistant["content"] {
           tool: "read",
           status: "completed",
           input: {
-            path: `C:/OpenCode/TimelineStateRegression/packages/app/src/module-${script}-${call}.ts`,
+            path: `C:/CyberCode/TimelineStateRegression/packages/app/src/module-${script}-${call}.ts`,
           },
         })),
       },

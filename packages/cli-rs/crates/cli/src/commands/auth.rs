@@ -110,7 +110,7 @@ pub(super) fn location() -> error::Result<Option<LocationQueryInput>> {
     Ok(Some(here()?))
 }
 
-/// `loadIntegrations`: waits for the plugins that add integrations, then the integrations, OpenCode Go first.
+/// `loadIntegrations`: waits for the plugins that add integrations, then the integrations, CyberCode Go first.
 pub(super) fn load_integrations(server: &Server) -> error::Result<Vec<IntegrationInfo>> {
     let location = location()?;
     let mut integrations = server.run(async {
@@ -638,7 +638,7 @@ fn is_web_url(target: &str) -> error::Result<bool> {
     }
 }
 
-// OpenCode Go connects through OpenCode, so it's only offered to people who already saved a Go key.
+// CyberCode Go connects through CyberCode, so it's only offered to people who already saved a Go key.
 fn login_choices(integrations: &[IntegrationInfo]) -> Vec<IntegrationChoice> {
     let mcp = |integration: &IntegrationInfo| {
         integration.metadata.as_ref().and_then(|metadata| metadata.get("source")).and_then(Value::as_str) == Some("mcp")
@@ -1694,8 +1694,8 @@ mod tests {
             integration("google-ai-plan", "Google AI Ultra plan", None, ""),
             integration("linear", "Linear", Some(r#"{"source":"mcp"}"#), ""),
             integration("github", "GitHub", Some(r#"{"source":"mcp"}"#), ""),
-            integration("opencode", "OpenCode Console", None, ""),
-            integration("opencode-go", "OpenCode Go", None, go),
+            integration("opencode", "CyberCode Console", None, ""),
+            integration("opencode-go", "CyberCode Go", None, go),
         ]);
         let actual: Vec<(&str, &str, bool)> =
             choices.iter().map(|choice| (choice.value.as_str(), choice.category, choice.connected)).collect();

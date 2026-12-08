@@ -71,7 +71,7 @@ export const start = Effect.fn("SimulationServer.start")(function* (
 ) {
   return yield* SimulationControlServer.start({
     endpoint,
-    label: "opencode drive ui websocket",
+    label: "cybercode drive ui websocket",
     data: () => ({ drive: true as const }),
     decode: decodeRequest,
     handle: (_socket, request) => handle(harness, request, version),

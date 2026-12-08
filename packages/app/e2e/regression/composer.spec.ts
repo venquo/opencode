@@ -104,7 +104,7 @@ test("a bare @ lists sessions, and a multi-word title matches while file search 
         id: "ses_0123456789otherprojecthome",
         title: "HOME elsewhere",
         projectID: "proj_other",
-        directory: "C:/OpenCode/Other",
+        directory: "C:/CyberCode/Other",
         created: T0 + 3,
       },
     ],
@@ -205,7 +205,7 @@ test("the free usage limit opens the Go dialog once, swaps the composer for the 
       all: [
         {
           id: "opencode",
-          name: "OpenCode",
+          name: "CyberCode",
           models: {
             "big-pickle": {
               id: "big-pickle",
@@ -220,7 +220,7 @@ test("the free usage limit opens the Go dialog once, swaps the composer for the 
               {
                 id: "opencode-go",
                 integrationID: "opencode",
-                name: "Anomaly / OpenCode Go",
+                name: "Anomaly / CyberCode Go",
                 models: {
                   "glm-5-go": {
                     id: "glm-5-go",
@@ -239,16 +239,16 @@ test("the free usage limit opens the Go dialog once, swaps the composer for the 
     integrations: () => [
       {
         id: "opencode",
-        name: "OpenCode",
+        name: "CyberCode",
         methods: [
-          { id: "device", type: "oauth", label: "OpenCode account" },
+          { id: "device", type: "oauth", label: "CyberCode account" },
           { type: "key", label: "API key (service account)" },
         ],
         connections: state.authorized
           ? [{ type: "credential", id: "cred_console", label: "Anomaly", method: "oauth" }]
           : [],
       },
-      { id: "opencode-go", name: "OpenCode Go", methods: [{ type: "key" }], connections: [] },
+      { id: "opencode-go", name: "CyberCode Go", methods: [{ type: "key" }], connections: [] },
     ],
     onIntegrationOAuth: () => ({ url: "https://auth.example.test/device?user_code=GOGO-1234" }),
     onIntegrationOAuthStatus: () => {
@@ -295,13 +295,13 @@ test("the free usage limit opens the Go dialog once, swaps the composer for the 
   await expect(view.editor).toHaveCount(0)
   await expect(page.getByText("Free usage limit reached.")).toHaveCount(0)
 
-  // Subscribe -> OpenCode sign-in -> choosing the workspace's Go model switches the model in the current session
+  // Subscribe -> CyberCode sign-in -> choosing the workspace's Go model switches the model in the current session
   // without opening a new draft tab.
   await upsell.getByRole("button", { name: "Subscribe", exact: true }).click()
-  const connect = page.getByRole("dialog", { name: "Connect OpenCode", exact: true })
-  await connect.getByRole("button", { name: "Sign in with OpenCode", exact: true }).click()
-  const connected = page.getByRole("dialog", { name: "Connected to OpenCode" })
-  await connected.getByRole("combobox", { name: "Search OpenCode models", exact: true }).fill("glm")
+  const connect = page.getByRole("dialog", { name: "Connect CyberCode", exact: true })
+  await connect.getByRole("button", { name: "Sign in with CyberCode", exact: true }).click()
+  const connected = page.getByRole("dialog", { name: "Connected to CyberCode" })
+  await connected.getByRole("combobox", { name: "Search CyberCode models", exact: true }).fill("glm")
   await connected.getByRole("option", { name: "GLM-5 Go", exact: true }).click()
   await expect(page.getByRole("dialog")).toHaveCount(0)
   await expectPath(page, sessionHref(sessionID))
@@ -394,7 +394,7 @@ for (const action of ["tray", "picker"] as const) {
         all: [
           {
             id: "opencode",
-            name: "OpenCode",
+            name: "CyberCode",
             models: {
               "big-pickle": {
                 id: "big-pickle",
@@ -406,7 +406,7 @@ for (const action of ["tray", "picker"] as const) {
           },
           {
             id: "opencode-go",
-            name: "OpenCode Go",
+            name: "CyberCode Go",
             models: {
               "glm-5-go": {
                 id: "glm-5-go",
@@ -433,7 +433,7 @@ for (const action of ["tray", "picker"] as const) {
     const modelButton = page.locator('[data-action="composer-model"]')
     await expect(modelButton).toContainText("GLM-5 Go")
 
-    // The refusal OpenCode Console sends a Go subscriber at a limit, as core records it.
+    // The refusal CyberCode Console sends a Go subscriber at a limit, as core records it.
     const body = {
       type: "error",
       error: { type: "GoUsageLimitError", message: "Go usage limit exceeded" },
@@ -452,7 +452,7 @@ for (const action of ["tray", "picker"] as const) {
           assistantMessageID: "msg_go_assistant",
           error: {
             type: "provider.go-limit",
-            message: "OpenCode Go 5 hour usage limit reached.",
+            message: "CyberCode Go 5 hour usage limit reached.",
             status: 429,
             response: { body: JSON.stringify(body) },
             retryAfterMs: 3_600_000,
@@ -464,13 +464,13 @@ for (const action of ["tray", "picker"] as const) {
     const tray = page.locator('[data-component="session-go-limit-tray"]')
     await expect(tray).toContainText(/Go 5 hour usage limit reached\. It resets at .+?\./)
     await expect(
-      page.getByRole("status").filter({ hasText: /^You've reached your OpenCode Go usage limit\. It resets at / }),
+      page.getByRole("status").filter({ hasText: /^You've reached your CyberCode Go usage limit\. It resets at / }),
     ).toBeVisible()
     await expect(view.editor).toHaveText("Refactor the parser")
-    await expect(page.getByText("OpenCode Go 5 hour usage limit reached.")).toHaveCount(0)
+    await expect(page.getByText("CyberCode Go 5 hour usage limit reached.")).toHaveCount(0)
     await expect(page.getByRole("dialog")).toHaveCount(0)
 
-    // Extra Usage is turned on from the workspace's Go page in OpenCode Console.
+    // Extra Usage is turned on from the workspace's Go page in CyberCode Console.
     const popup = page.waitForEvent("popup")
     await tray.getByRole("button", { name: "Turn on Extra Usage", exact: true }).click()
     await expect(await popup).toHaveURL("https://opencode.ai/console/wrk_go_limit/go")
@@ -716,7 +716,7 @@ test("a send pressed while the Location's plugins activate waits, Esc cancels it
 test("an opened session in another Location names its model from a loaded catalog before its agents load", async ({
   page,
 }) => {
-  const other = "C:/OpenCode/WarmOther"
+  const other = "C:/CyberCode/WarmOther"
   await mockWorkspace(page, {
     name: "WarmOpen",
     sessions: [
@@ -805,7 +805,7 @@ test("a managed composer label follows direct connections, not picker filtering 
         {
           id: "opencode",
           integrationID: "opencode",
-          name: "Foo / OpenCode",
+          name: "Foo / CyberCode",
           models: {},
         },
         {
@@ -863,15 +863,15 @@ test("a managed composer label follows direct connections, not picker filtering 
       data: {},
     },
   ])
-  await expect(control).toHaveText("OpenCode / Foo / Bar / GPT")
-  await expect(control).toHaveAccessibleName("OpenCode / Foo / Bar / GPT")
+  await expect(control).toHaveText("CyberCode / Foo / Bar / GPT")
+  await expect(control).toHaveAccessibleName("CyberCode / Foo / Bar / GPT")
   await control.click()
   const search = picker.getByRole("combobox", { name: "Search models", exact: true })
   await expect(picker.locator('[data-option-key="openai:direct-model"]')).toBeVisible()
   await search.fill("GPT")
   await expect(picker.locator('[data-option-key="openai:direct-model"]')).toHaveCount(0)
   await expect(selected).toHaveAttribute("aria-current", "true")
-  await expect(control).toHaveText("OpenCode / Foo / Bar / GPT")
+  await expect(control).toHaveText("CyberCode / Foo / Bar / GPT")
   await search.press("Escape")
   await expect(picker).toBeHidden()
 
@@ -1219,7 +1219,7 @@ test("shows the dropzone and attaches a dropped file", async ({ page }) => {
     .toEqual([
       {
         path: expect.stringMatching(/\/uploads\/[0-9a-f-]{36}\/dropzone\.txt$/),
-        directory: "C:/OpenCode/ComposerDraft",
+        directory: "C:/CyberCode/ComposerDraft",
         body: "Dropzone fixture",
       },
     ])
@@ -1357,7 +1357,7 @@ test("keeps focus in a dialog that replaces the model dialog and returns it to t
   await expect(editor).toHaveText("keep, me")
 })
 
-test("lists OpenCode's free models in the model picker however old they are", async ({ page }) => {
+test("lists CyberCode's free models in the model picker however old they are", async ({ page }) => {
   await page.clock.setFixedTime(T0)
   const year = { released: T0 - 365 * 24 * 60 * 60 * 1000 }
   await openSession(page, {
@@ -1418,7 +1418,7 @@ test("/usage opens the Usage dialog", async ({ page }) => {
   await editor.press("Enter")
   // The mock server reports no Console sign-in, so the dialog says so.
   const usage = page.getByRole("dialog", { name: "Usage", exact: true })
-  await expect(usage.getByText("Not signed in to OpenCode Console", { exact: true })).toBeVisible()
+  await expect(usage.getByText("Not signed in to CyberCode Console", { exact: true })).toBeVisible()
   await expect(editor).toBeEmpty()
 })
 
@@ -1642,7 +1642,7 @@ test("a sent shell command returns the composer to prompt mode, and ! enters she
 })
 
 test("lists each Console provider as its own section under the name the server sends", async ({ page }) => {
-  // Paid, so the workspace's own OpenCode model is not listed with the free models.
+  // Paid, so the workspace's own CyberCode model is not listed with the free models.
   const model = (id: string, name: string) => ({
     [id]: { id, name, cost: { input: 1, output: 1 }, limit: { context: 200_000 } },
   })
@@ -1659,8 +1659,8 @@ test("lists each Console provider as its own section under the name the server s
     name: "ComposerConsoleProviders",
     provider: {
       all: [
-        // Names are opaque: one shaped like "<workspace> / OpenCode" says nothing about the others.
-        managed("opencode", "opencode", "Foo / OpenCode", model("console-model", "Console Model")),
+        // Names are opaque: one shaped like "<workspace> / CyberCode" says nothing about the others.
+        managed("opencode", "opencode", "Foo / CyberCode", model("console-model", "Console Model")),
         managed("console-google", "google", "Foo / Google", model("managed-gemini", "Managed Gemini")),
         managed("console-openai", "openai", "xyz", model("managed-gpt", "Managed GPT")),
         { id: "google", canonical: "google", name: "Google", models: model("direct-gemini", "Direct Gemini") },
@@ -1689,7 +1689,7 @@ test("lists each Console provider as its own section under the name the server s
   const menu = page.getByRole("dialog", { name: "Select model", exact: true })
   await expect(menu.getByRole("option", { name: "Direct Gemini", exact: true })).toBeVisible()
   const headings = menu.locator('[data-slot="search-list-header"]')
-  await expect(headings).toHaveText(["Foo / OpenCode", "Google", "Foo / Google", "xyz"], { useInnerText: true })
+  await expect(headings).toHaveText(["Foo / CyberCode", "Google", "Foo / Google", "xyz"], { useInnerText: true })
 })
 
 test("pastes into the composer from the session view but not into other inputs", async ({ page }) => {

@@ -1,4 +1,4 @@
-# OpenCode Update
+# CyberCode Update
 
 The update Worker serves all selected artifacts for a channel.
 

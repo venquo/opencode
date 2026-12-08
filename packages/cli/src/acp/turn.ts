@@ -1,5 +1,5 @@
 import type { CancelNotification, PromptRequest, PromptResponse, RequestError } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@opencode/client/effect"
+import type { CyberCodeClient, CyberCodeEvent } from "@opencode/client/effect"
 import type { Session } from "@opencode/schema/session"
 import { TokenUsage } from "@opencode/schema/token-usage"
 import {
@@ -51,7 +51,7 @@ export const CancelDrainTimeout = Context.Reference<Duration.Input>("@opencode/c
 
 type Subscription = {
   readonly scope: Scope.Closeable
-  readonly events: Queue.Dequeue<OpenCodeEvent, unknown>
+  readonly events: Queue.Dequeue<CyberCodeEvent, unknown>
   readonly askQueue: Queue.Queue<Effect.Effect<void, ACPError.Error | RequestError>>
   readonly settled: Map<string, Deferred.Deferred<void>>
 }
@@ -69,7 +69,7 @@ type Background = {
 }
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: CyberCodeClient
   readonly connection: ACPConnection.Interface
   readonly sessions: ACPSessions.Interface
   readonly catalog: ACPCatalog.Interface
@@ -478,7 +478,7 @@ export const make = Effect.fnUntraced(function* (input: {
   } satisfies Interface
 })
 
-function subagentCost(client: OpenCodeClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
+function subagentCost(client: CyberCodeClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
   return Stream.paginate(undefined, (cursor: Session.ListCursor | undefined) =>
     client.session.list(cursor ? { cursor, limit: 100 } : { parentID: sessionID, limit: 100 }).pipe(
       Effect.catch(ACPClient.classify),

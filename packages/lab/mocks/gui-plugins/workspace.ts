@@ -1,4 +1,4 @@
-import { OpenCode } from "@opencode/client/promise"
+import { CyberCode } from "@opencode/client/promise"
 import { createData } from "@opencode/client/solid"
 import { reviewDiffs } from "@opencode/session-ui/lab"
 import { createSignal } from "solid-js"
@@ -98,7 +98,7 @@ export function createWorkspace(
     throw new Error(`Unconfigured workspace fixture: ${url.pathname}`)
   }
 
-  const client = OpenCode.make({
+  const client = CyberCode.make({
     baseUrl: "https://workspace.invalid",
     fetch: Object.assign(request, { preconnect() {} }),
   })

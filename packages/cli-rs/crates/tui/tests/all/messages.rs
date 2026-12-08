@@ -241,7 +241,7 @@ fn errors_notices_and_retries_follow_the_footer_rules() {
     // The free messages reset after the delay the server sent; a usage limit at the time the console's refusal names.
     let words = screen.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(words.contains("You've used today's free messages. They reset at"), "{screen}");
-    assert!(screen.contains("   Upgrade to OpenCode Go → /connect · Switch model → /models"), "{screen}");
+    assert!(screen.contains("   Upgrade to CyberCode Go → /connect · Switch model → /models"), "{screen}");
     // A usage limit is a bordered notice with the model-list key.
     assert!(screen.contains("  ┃ Usage limit reached"), "{screen}");
     assert!(screen.contains("  ┃ Resets "), "{screen}");

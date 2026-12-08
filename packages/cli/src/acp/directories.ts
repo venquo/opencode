@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
-import type { OpenCodeClient } from "@opencode/client/effect"
+import type { CyberCodeClient } from "@opencode/client/effect"
 import type { Permission } from "@opencode/schema/permission"
 import { AbsolutePath } from "@opencode/schema/schema"
 import type { Session } from "@opencode/schema/session"
@@ -39,7 +39,7 @@ export function list(session: Pick<Session.Info, "metadata">) {
 }
 
 export const activate = Effect.fnUntraced(function* (
-  client: OpenCodeClient,
+  client: CyberCodeClient,
   session: Session.Info,
   directories: readonly string[],
 ) {

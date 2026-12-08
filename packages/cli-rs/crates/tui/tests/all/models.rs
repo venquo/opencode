@@ -420,7 +420,7 @@ fn a_search_with_spaces_ranks_by_its_words_across_title_and_provider() {
     h.app.press("ctrl+x");
     h.app.press("m");
     h.wait_for("Search models");
-    // fuzzysort's default score sums each word's best key: "Grok Code" (OpenCode) before "Claude Haiku".
+    // fuzzysort's default score sums each word's best key: "Grok Code" (CyberCode) before "Claude Haiku".
     h.app.type_text("o c");
     let screen = h.wait_for("Grok Code");
     let at = |name: &str| screen.find(name).unwrap_or_else(|| panic!("no {name}:\n{screen}"));
@@ -665,8 +665,8 @@ fn lists_every_provider_of_the_integration_just_connected() {
                 dir,
                 json!([{
                     "id": "opencode",
-                    "name": "OpenCode",
-                    "methods": [{ "type": "oauth", "id": "oauth", "label": "OpenCode account" }],
+                    "name": "CyberCode",
+                    "methods": [{ "type": "oauth", "id": "oauth", "label": "CyberCode account" }],
                     "connections": [{ "type": "credential", "id": "cred_1", "label": "Personal", "method": "oauth" }],
                 }]),
             ),
@@ -677,11 +677,11 @@ fn lists_every_provider_of_the_integration_just_connected() {
                 dir,
                 json!([
                     {
-                        "id": "opencode", "name": "Personal / OpenCode", "integrationID": "opencode",
+                        "id": "opencode", "name": "Personal / CyberCode", "integrationID": "opencode",
                         "activation": "enabled", "package": "opencode",
                     },
                     {
-                        "id": "opencode-go", "name": "OpenCode Go", "integrationID": "opencode",
+                        "id": "opencode-go", "name": "CyberCode Go", "integrationID": "opencode",
                         "activation": "enabled", "package": "opencode",
                     },
                     { "id": "ollama", "name": "Ollama", "activation": "enabled", "package": "openai-compatible" },
@@ -746,7 +746,7 @@ fn lists_models_of_a_provider_declared_only_in_config() {
             support::list(
                 dir,
                 json!([
-                    { "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" },
+                    { "id": "opencode", "name": "CyberCode", "activation": "auto", "package": "opencode" },
                     { "id": "ollama", "name": "Ollama", "activation": "enabled", "package": "openai-compatible" },
                 ]),
             ),
@@ -797,7 +797,7 @@ fn search_ties_keep_the_servers_newest_first_order() {
 
 #[test]
 fn free_model_search_ties_keep_the_servers_order() {
-    let provider = json!({ "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" });
+    let provider = json!({ "id": "opencode", "name": "CyberCode", "activation": "auto", "package": "opencode" });
     let free = json!({ "cost": [{ "input": 0, "output": 0, "cache": { "read": 0, "write": 0 } }] });
     let models = ["Pickle 3", "Pickle 2", "Pickle 1", "Grok"]
         .map(|name| support::merge(support::model("opencode", name, name), free.clone()));
@@ -962,7 +962,7 @@ fn models_of(models: &Value) -> Vec<Model> {
 /// family, so a model's versions are those whose titles differ only in their version numbers.
 fn corpus_catalog() -> (Value, Value) {
     const PROVIDERS: &[(&str, &str)] = &[
-        ("opencode", "OpenCode"),
+        ("opencode", "CyberCode"),
         ("openai", "OpenAI"),
         ("anthropic", "Anthropic"),
         ("github-copilot", "GitHub Copilot"),
@@ -1062,7 +1062,7 @@ fn opens_the_free_models_list_without_a_connection_or_a_configured_provider() {
             200,
             support::list(
                 dir,
-                json!([{ "id": "opencode", "name": "OpenCode", "activation": "auto", "package": "opencode" }]),
+                json!([{ "id": "opencode", "name": "CyberCode", "activation": "auto", "package": "opencode" }]),
             ),
         ),
         ("GET", "/api/model") => (200, support::list(dir, json!([free.clone()]))),

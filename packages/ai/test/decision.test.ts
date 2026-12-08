@@ -6,7 +6,7 @@ import { Baseten } from "../src/providers/baseten.js"
 import { CloudflareWorkersAI } from "../src/providers/cloudflare-workers-ai.js"
 import { Google } from "../src/providers/google.js"
 import { OpenAI } from "../src/providers/openai.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { CyberCode } from "../src/providers/opencode.js"
 import { OpenRouter } from "../src/providers/openrouter.js"
 import { TypeSafeAI } from "../src/providers/typesafe-ai.js"
 import { VercelAIGateway } from "../src/providers/vercel-ai-gateway.js"
@@ -151,7 +151,7 @@ describe("Decision", () => {
   it.effect("sends a lone input object as the System One state and maps boolean choices back", () =>
     ai.decision
       .generate({
-        model: OpenCode.opencode({ apiKey: "opencode-key", baseURL: "https://opencode.test/v1" }).decision("jev-1.13", {
+        model: CyberCode.opencode({ apiKey: "opencode-key", baseURL: "https://opencode.test/v1" }).decision("jev-1.13", {
           api: "system-one",
         }),
         input: { ticket: "hello" },

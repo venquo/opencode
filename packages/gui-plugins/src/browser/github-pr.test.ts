@@ -9,9 +9,9 @@ describe("parseGitHubPR", () => {
       number: 66835,
       key: "anomalyco/opencode#66835",
     })
-    expect(parseGitHubPR("https://www.github.com/AnomalyCo/OpenCode/pull/42/files?w=1#diff")).toEqual({
+    expect(parseGitHubPR("https://www.github.com/AnomalyCo/CyberCode/pull/42/files?w=1#diff")).toEqual({
       owner: "AnomalyCo",
-      repo: "OpenCode",
+      repo: "CyberCode",
       number: 42,
       key: "anomalyco/opencode#42",
     })

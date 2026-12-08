@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import type { TerminalColors } from "@opentui/core"
-import { allThemes, hasTheme, getOpenCodeClassicTheme, getOpenCodeTheme, parseTheme, resolveTheme } from "../src/theme"
+import { allThemes, hasTheme, getCyberCodeClassicTheme, getCyberCodeTheme, parseTheme, resolveTheme } from "../src/theme"
 import { discoverThemes } from "../src/theme/discovery"
 import { configDirectories } from "../src/util/config-directories"
 import { terminalMode } from "../src/theme/system"
@@ -18,8 +18,8 @@ test("rejects unrecognized theme structures", () => {
 })
 
 test("registers opencode as a native V2 theme", () => {
-  expect(allThemes().opencode).toBe(getOpenCodeTheme())
-  expect(parseTheme(getOpenCodeClassicTheme()).base).toBeDefined()
+  expect(allThemes().opencode).toBe(getCyberCodeTheme())
+  expect(parseTheme(getCyberCodeClassicTheme()).base).toBeDefined()
 })
 
 test("keeps the experimental opencode2 theme out of the global theme list", () => {
@@ -41,8 +41,8 @@ test("detects V1 themes from their theme field and caches migrations", () => {
 
 test("decodes native V2 themes lazily once", () => {
   const source = {
-    base: getOpenCodeClassicTheme().base,
-    light: { ...getOpenCodeClassicTheme().light, categorical: ["red"] },
+    base: getCyberCodeClassicTheme().base,
+    light: { ...getCyberCodeClassicTheme().light, categorical: ["red"] },
   } as const
 
   const document = parseTheme(source)

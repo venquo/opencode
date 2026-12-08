@@ -281,7 +281,22 @@ test("literal dynamic imports and JSON join the source graph", async () => {
   expect((await sources.read(entry.href)).module).toMatchObject({ default: 2 })
 })
 
-test("real watchers observe atomic saves to nested, outside-root, and symlinked helpers", async () => {
+// A file symlink needs Developer Mode or elevation on Windows; a junction only covers directories, and a plain copy
+// would stop the atomic save from reaching the link.
+const canFileSymlink = await (async () => {
+  if (process.platform !== "win32") return true
+  await using dir = await tmpdir()
+  const target = path.join(dir.path, "target")
+  await Bun.write(target, "")
+  try {
+    await symlink(target, path.join(dir.path, "link"))
+    return true
+  } catch {
+    return false
+  }
+})()
+
+test.skipIf(!canFileSymlink)("real watchers observe atomic saves to nested, outside-root, and symlinked helpers", async () => {
   let changes = 0
   const watcher = createSourceWatcher(() => {
     changes++

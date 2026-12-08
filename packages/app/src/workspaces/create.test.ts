@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { OpenCode } from "@opencode/client/promise"
+import { CyberCode } from "@opencode/client/promise"
 import { createData } from "@opencode/client/solid"
 import { createRoot } from "solid-js"
 import { createWorktree } from "./create"
@@ -31,7 +31,7 @@ describe("worktree creation", () => {
     const project = { id: "proj_clone", directory: input.root, canonical: input.canonical }
     const requests: Request[] = []
 
-    const api = OpenCode.make({
+    const api = CyberCode.make({
       baseUrl: "http://localhost:3000",
       fetch: Object.assign(
         async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -70,9 +70,9 @@ describe("worktree creation", () => {
         })
         expect(requests.find((request) => request.method === "POST")?.url).toBe("http://localhost:3000/api/worktree")
         expect(
-          requests
-            .filter((request) => request.method === "GET")
-            .map((request) => new URL(request.url).searchParams.get("location[directory]")),
+          requests.flatMap((request) =>
+            request.method === "GET" ? [new URL(request.url).searchParams.get("location[directory]")] : [],
+          ),
         ).toEqual(input.cached ? ["/created"] : [input.directory, "/created"])
         expect(data.location.info({ directory: "/created" })).toEqual({ directory: "/created", project })
         const count = requests.length
@@ -87,7 +87,7 @@ describe("worktree creation", () => {
   test("does not fall back to a shared project when location lookup fails", async () => {
     const requests: Request[] = []
 
-    const api = OpenCode.make({
+    const api = CyberCode.make({
       baseUrl: "http://localhost:3000",
       fetch: Object.assign(
         async (input: RequestInfo | URL, init?: RequestInit) => {

@@ -7,7 +7,7 @@ import { CloudflareWorkersAI } from "../../src/providers/cloudflare-workers-ai.j
 import { DigitalOcean } from "../../src/providers/digitalocean.js"
 import { Google } from "../../src/providers/google.js"
 import { OpenAI } from "../../src/providers/openai.js"
-import { OpenCode } from "../../src/providers/opencode.js"
+import { CyberCode } from "../../src/providers/opencode.js"
 import { OpenRouter } from "../../src/providers/openrouter.js"
 import { TypeSafeAI } from "../../src/providers/typesafe-ai.js"
 import { recordedTests } from "../recorded-test.js"
@@ -127,7 +127,7 @@ describe("Decision recorded", () => {
 
   opencode.effect("decides choice score and predicate questions", () =>
     assertDecision(
-      OpenCode.opencode({ apiKey: process.env.OPENCODE_API_KEY ?? "fixture" }).decision("jev-1.13-free", {
+      CyberCode.opencode({ apiKey: process.env.OPENCODE_API_KEY ?? "fixture" }).decision("jev-1.13-free", {
         api: "system-one",
       }),
     ),

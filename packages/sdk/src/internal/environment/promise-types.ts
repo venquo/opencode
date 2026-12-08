@@ -111,7 +111,7 @@ export interface PromiseWorkspaceProvider {
   }) => Promise<{ readonly binding: Workspace.Binding }>
   /**
    * Connects to the workspace resource and returns a fresh `Driver`.
-   * Ownership of the returned `Driver` transfers to OpenCode (closed automatically when the connection drops);
+   * Ownership of the returned `Driver` transfers to CyberCode (closed automatically when the connection drops);
    * return a new `Driver` on each call rather than caching a handle across calls.
    */
   readonly connect: (input: {

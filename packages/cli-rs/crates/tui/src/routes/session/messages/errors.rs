@@ -132,7 +132,7 @@ impl StepError {
                     None => "You've used today's free messages.".to_owned(),
                 };
                 let second = vec![
-                    Span::styled("Upgrade to OpenCode Go → ", Style::new().fg(muted)),
+                    Span::styled("Upgrade to CyberCode Go → ", Style::new().fg(muted)),
                     Span::styled("/connect", Style::new().fg(base)),
                     Span::styled(" · Switch model → ", Style::new().fg(muted)),
                     Span::styled("/models", Style::new().fg(base)),
@@ -275,8 +275,8 @@ fn limit_notice(
     match error.r#type.as_str() {
         "provider.go-limit" => {
             let title = match body.and_then(|body| json_string(body, "limitName")) {
-                Some(limit) => format!("OpenCode Go {limit} usage limit reached"),
-                None => "OpenCode Go usage limit reached".to_owned(),
+                Some(limit) => format!("CyberCode Go {limit} usage limit reached"),
+                None => "CyberCode Go usage limit reached".to_owned(),
             };
             let link = match body.and_then(|body| json_string(body, "workspace")).filter(|id| {
                 (id.starts_with("org_") || id.starts_with("wrk_"))
@@ -311,7 +311,7 @@ fn limit_notice(
             let workspace = local.usage().flatten().and_then(|info| info.workspace.name.clone());
             Some(LimitNotice {
                 title: format!("{} is out of credits", workspace.as_deref().unwrap_or("Your workspace")),
-                body: "Paid models are paused until an admin adds credits in OpenCode Console.".to_owned(),
+                body: "Paid models are paused until an admin adds credits in CyberCode Console.".to_owned(),
                 key: None,
                 link: None,
             })
@@ -365,7 +365,7 @@ pub fn now() -> f64 {
 }
 
 /// The free-limit and Go-limit stops (`session.step.failed`): restore the stopped prompt when the prompt is empty, and
-/// offer OpenCode Go on the first free-limit stop of a day. Only stops seen live count: an error that is already
+/// offer CyberCode Go on the first free-limit stop of a day. Only stops seen live count: an error that is already
 /// there when a message first shows is history.
 #[derive(Default)]
 pub struct LimitWatch {

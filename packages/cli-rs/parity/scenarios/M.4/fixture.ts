@@ -123,7 +123,7 @@ export const catalog = [
     path: "/api/provider",
     json: listed([
       { id: "demo", name: "Demo", activation: "auto", package: "demo" },
-      { id: "opencode", name: "OpenCode Zen", activation: "auto", package: "opencode" },
+      { id: "opencode", name: "CyberCode Zen", activation: "auto", package: "opencode" },
     ]),
   },
   {

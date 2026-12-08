@@ -45,6 +45,6 @@ export default defineApp({
     },
     { type: "/stats" },
     { keys: ["enter"] },
-    { checkpoint: "poster", until: "opencode / stats" },
+    { checkpoint: "poster", until: "cybercode / stats" },
   ],
 })

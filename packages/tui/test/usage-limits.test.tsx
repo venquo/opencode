@@ -97,7 +97,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
       if (url.pathname === "/api/agent")
         return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
       if (url.pathname === "/api/provider")
-        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "OpenCode" }] })
+        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "CyberCode" }] })
       if (url.pathname === "/api/model")
         return json({
           location,
@@ -109,7 +109,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
           data: [
             {
               id: "opencode",
-              name: "OpenCode Console",
+              name: "CyberCode Console",
               methods: [],
               connections: [{ type: "credential", method: "oauth", id: "cred_console", label: "Acme" }],
             },
@@ -127,7 +127,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
     (frame) =>
       frame.includes("GPT 5.6 Sol usage limit reached") &&
       frame.includes("Switch model with") &&
-      /GPT 5\.6 Sol OpenCode +\$6 left/.test(frame) &&
+      /GPT 5\.6 Sol CyberCode +\$6 left/.test(frame) &&
       frame.includes("Running low on GPT 5.6 Sol"),
   )
 
@@ -200,7 +200,7 @@ test("/usage lists the Go allowance above the Console limits once the workspace 
         if (url.pathname === "/api/agent")
           return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
         if (url.pathname === "/api/provider")
-          return json({ location, data: [{ id: "opencode-go", integrationID: "opencode", name: "OpenCode Go" }] })
+          return json({ location, data: [{ id: "opencode-go", integrationID: "opencode", name: "CyberCode Go" }] })
         if (url.pathname === "/api/model")
           return json({ location, data: [{ ...model("glm-5-go", "GLM-5", 1), providerID: "opencode-go" }] })
         if (url.pathname === "/api/experimental/usage/limits")
@@ -224,13 +224,13 @@ test("/usage lists the Go allowance above the Console limits once the workspace 
   }
 
   const on = await open(true)
-  expect(on).toContain("OpenCode Go")
+  expect(on).toContain("CyberCode Go")
   expect(on).toMatch(/5-hour resets .+100% used/)
   expect(on).toMatch(/Weekly resets .+62% used/)
   expect(on).toMatch(/Monthly resets .+30% used/)
   expect(on).not.toContain("No limits apply")
   // The prompt stays as it was: the allowance shows only in /usage.
-  expect(on).not.toMatch(/OpenCode Go +\d+% used/)
+  expect(on).not.toMatch(/CyberCode Go +\d+% used/)
 
   const off = await open(false)
   expect(off).not.toContain("5-hour")

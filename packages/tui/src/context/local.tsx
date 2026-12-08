@@ -26,6 +26,7 @@ import { useData } from "./data"
 import { usePermission } from "./permission"
 import { useLocation } from "./location"
 import { parse } from "../util/model"
+import { turboFor, turboTarget } from "../util/turbo"
 
 export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
   name: "Local",
@@ -485,6 +486,27 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
             setPreferences("favorite", favoriteModels(model, preferences.favorite, !exists))
             void repository.setFavorite(model, !exists).catch(() => undefined)
           })
+        },
+        turbo: {
+          // Unset unless the selected model has a Turbo twin, so the row only offers the switch where it applies.
+          enabled() {
+            const m = currentSelection()
+            return m ? turboFor(m.providerID, m.modelID) : undefined
+          },
+          toggle() {
+            const m = currentSelection()
+            const enabled = m && turboFor(m.providerID, m.modelID)
+            if (!m || enabled === undefined) return
+            const target = { providerID: m.providerID, modelID: turboTarget(m.modelID) }
+            if (!isModelValid(target)) return
+            if (route.data.type === "session") setSessionDraft(route.data.sessionID, { ...target, variant: m.variant })
+            else {
+              const current = agent.current()
+              if (!current) return
+              setSelectionState("newSessionModelByLocationAgent", locationAgentKey(current.id), target)
+            }
+            setPreferences("variant", modelPreferenceKey(target), m.variant ?? "default")
+          },
         },
         variant: {
           selected() {

@@ -695,8 +695,8 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
     void dialog.show(() => <DialogConnectProvider directory={location().directory} selection={props.model} />)
   }
 
-  // Add account signs in to another OpenCode account; Manage accounts opens OpenCode's accounts.
-  const connectOpenCode = async (accounts: boolean) => {
+  // Add account signs in to another CyberCode account; Manage accounts opens CyberCode's accounts.
+  const connectCyberCode = async (accounts: boolean) => {
     const { DialogConnectProvider, useProviderConnectController } = await import("@/providers/connect/dialog")
     const controller = useProviderConnectController()
     controller.select(CONSOLE_INTEGRATION)
@@ -1092,7 +1092,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
         type="button"
         {...row.attrs}
         // The highlight moves with the arrow keys while the search field keeps focus, so Tab skips the rows and reaches
-        // the controls among them, such as the OpenCode account menu.
+        // the controls among them, such as the CyberCode account menu.
         tabIndex={-1}
         data-option-key={row.model.id}
         aria-current={selected() ? "true" : undefined}
@@ -1223,7 +1223,7 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             section={(row) => row.section}
             header={(row) => (
               <span data-slot="model-dialog-header-label" class="flex min-w-0 flex-1 flex-col">
-                {/* OpenCode's or Go's first section carries the signed-in account and its Go usage. */}
+                {/* CyberCode's or Go's first section carries the signed-in account and its Go usage. */}
                 <Show
                   when={!row.list && row.section === headed()}
                   fallback={
@@ -1246,8 +1246,8 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
                         account,
                       })
                     }
-                    onAdd={() => void connectOpenCode(false)}
-                    onManage={() => void connectOpenCode(true)}
+                    onAdd={() => void connectCyberCode(false)}
+                    onManage={() => void connectCyberCode(true)}
                     onViewUsage={() => void dialog.show(() => <DialogUsage location={location().ref} />)}
                   />
                 </Show>

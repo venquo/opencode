@@ -10,7 +10,7 @@ export default defineApp({
     {
       checkpoint: "home",
       until: "pending 0",
-      masks: [HOME_PLACEHOLDER],
+      masks: [{ ...HOME_PLACEHOLDER, y: 15 }],
     },
   ],
 })

@@ -33,13 +33,13 @@ const google = {
 const xai = { baseURL: "https://opencode.ai/inference/xai/v1" }
 
 /**
- * OpenCode's pay-as-you-go API. Each format is served under its own path with the auth header and `native`
+ * CyberCode's pay-as-you-go API. Each format is served under its own path with the auth header and `native`
  * metadata key of the provider it follows. A bundled model uses the API models.dev recommends for it; any other model uses Chat
  * Completions unless `{ api }` picks another.
  */
 export const opencode = Provider.make({
   id: "opencode",
-  name: "OpenCode",
+  name: "CyberCode",
   baseURL: "https://opencode.ai/inference/openai/v1",
   auth: Provider.apiKey(env),
   catalog,
@@ -77,4 +77,4 @@ export const opencode = Provider.make({
 
 export type Settings = Provider.SettingsOf<typeof opencode>
 
-export * as OpenCode from "./opencode.js"
+export * as CyberCode from "./opencode.js"

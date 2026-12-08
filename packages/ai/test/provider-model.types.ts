@@ -3,7 +3,7 @@ import { Google } from "../src/providers/google.js"
 import { Groq } from "../src/providers/groq.js"
 import { OpenAI } from "../src/providers/openai.js"
 import { OpenAICompatible } from "../src/providers/openai-compatible.js"
-import { OpenCode } from "../src/providers/opencode.js"
+import { CyberCode } from "../src/providers/opencode.js"
 import { OpenRouter } from "../src/providers/openrouter.js"
 import { VercelAIGateway } from "../src/providers/vercel-ai-gateway.js"
 import { XAI } from "../src/providers/xai.js"
@@ -18,13 +18,13 @@ Google.model("gemini-2.5-flash")
 Groq.model("llama-3.3-70b-versatile")
 OpenRouter.openrouter().decision("openai/gpt-5", { api: "system-one" })
 XAI.model("grok-4")
-OpenCode.opencode().decision("decision", { api: "system-one" })
+CyberCode.opencode().decision("decision", { api: "system-one" })
 
 // A bundled model takes the provider options of the API models.dev recommends for it; any other ID, the default API's.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
-const claude = OpenCode.opencode().model("claude-opus-5-5")
-const unknown = OpenCode.opencode().model("new-model")
-const claudeDefined = OpenCode.opencode().model("claude-opus-5-5", { limits: { context: 200_000 } })
+const claude = CyberCode.opencode().model("claude-opus-5-5")
+const unknown = CyberCode.opencode().model("new-model")
+const claudeDefined = CyberCode.opencode().model("claude-opus-5-5", { limits: { context: 200_000 } })
 true satisfies Same<LanguageModelNativeOptions<typeof claude>, Anthropic.AnthropicNativeOptionsInput>
 true satisfies Same<LanguageModelNativeOptions<typeof unknown>, OpenAINativeOptionsInput>
 // @ts-expect-error a definition picks its own API, here the default one.

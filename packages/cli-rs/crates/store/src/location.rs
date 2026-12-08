@@ -91,7 +91,7 @@ pub struct LocationData {
     pub provider: Option<Arc<[ProviderInfo]>>,
     pub reference: Option<Arc<[ReferenceInfo]>>,
     pub websearch: Option<Vec<WebSearchProvider>>,
-    /// The Go allowance and Console budgets of the signed-in OpenCode Console workspace; the
+    /// The Go allowance and Console budgets of the signed-in CyberCode Console workspace; the
     /// inner `None` means not signed in.
     pub usage_limits: Option<Option<UsageLimitsInfo>>,
     /// Running shells by ID. Exited and deleted shells are removed.

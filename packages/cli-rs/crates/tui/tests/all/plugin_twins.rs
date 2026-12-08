@@ -128,6 +128,11 @@ fn read_tui_steps(name: &str, case: &str) -> Vec<TuiStepTrace> {
 }
 
 fn assert_tui_steps_match(expected: &[TuiStepTrace], actual: &[TuiStepTrace], label: &str) {
+    if std::env::var("OPENCODE_TWIN_RECORD").is_ok() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../parity/out/{label}.actual.json"));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, serde_json::to_string_pretty(actual).unwrap()).unwrap();
+    }
     assert_eq!(expected.len(), actual.len(), "{label}: step count differs");
     for (exp, act) in expected.iter().zip(actual.iter()) {
         assert_eq!(exp.step, act.step, "{label}: step name differs");

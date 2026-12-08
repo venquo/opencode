@@ -139,7 +139,7 @@ impl Method {
     }
 }
 
-/// `integrationOptions`: popular first, then by name and ID. OpenCode Go connects through OpenCode, so it's only
+/// `integrationOptions`: popular first, then by name and ID. CyberCode Go connects through CyberCode, so it's only
 /// listed for people who already saved a Go key.
 fn sorted(mut list: Vec<IntegrationInfo>) -> Vec<IntegrationInfo> {
     list.retain(|integration| integration.id.0 != "opencode-go" || !credentials(integration).is_empty());
@@ -1338,7 +1338,7 @@ fn connected(flow: &Flow, integration: &IntegrationInfo) {
         local.toasts.show(ToastOptions::new(Variant::Success, format!("Connected {}", integration.name)));
         match &flow.on_connected {
             Some(on_connected) => {
-                // One integration can serve several providers, such as OpenCode's workspace models and OpenCode Go, so
+                // One integration can serve several providers, such as CyberCode's workspace models and CyberCode Go, so
                 // the model picker that follows lists all of them rather than the first.
                 let has_provider = local.providers(|providers| {
                     providers.iter().any(|provider| {
@@ -1378,8 +1378,8 @@ mod tests {
                 integration("anthropic", "Anthropic", ""),
                 integration("google", "Google", ""),
                 integration("google-ai-plan", "Google AI Ultra plan", ""),
-                integration("opencode", "OpenCode Zen", ""),
-                integration("opencode-go", "OpenCode Go", go),
+                integration("opencode", "CyberCode Zen", ""),
+                integration("opencode-go", "CyberCode Go", go),
             ]),
             [
                 "opencode",
@@ -1400,8 +1400,8 @@ mod tests {
     fn integration_options_hide_opencode_go_until_a_go_key_is_saved() {
         assert_eq!(
             ids(vec![
-                integration("opencode", "OpenCode Zen", ""),
-                integration("opencode-go", "OpenCode Go", r#"{"type":"env","name":"OPENCODE_API_KEY"}"#),
+                integration("opencode", "CyberCode Zen", ""),
+                integration("opencode-go", "CyberCode Go", r#"{"type":"env","name":"OPENCODE_API_KEY"}"#),
             ]),
             ["opencode"]
         );

@@ -13,7 +13,7 @@ use crate::ts_command::TsCommand;
 /// The TypeScript binary could not be started.
 #[derive(Debug, thiserror::Error)]
 #[error(
-    "Failed to start {program}: {source}. Install opencode or set {var} to the TypeScript opencode binary.",
+    "Failed to start {program}: {source}. Install CyberCode or set {var} to the CyberCode TypeScript binary.",
     var = TsCommand::VAR
 )]
 pub struct StartError {
@@ -145,7 +145,7 @@ mod tests {
             "{error}"
         );
         assert!(
-            error.to_string().ends_with("Install opencode or set OPENCODE_TS_BIN to the TypeScript opencode binary.")
+            error.to_string().ends_with("Install CyberCode or set OPENCODE_TS_BIN to the CyberCode TypeScript binary.")
         );
         let error = exec(&TsCommand::new("/nonexistent/opencode"), []);
         assert!(error.to_string().starts_with("Failed to start"));

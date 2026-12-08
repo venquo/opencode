@@ -1,5 +1,5 @@
 import type { WebSocketRoute } from "@playwright/test"
-import type { OpenCodeEvent } from "@opencode/client/promise"
+import type { CyberCodeEvent } from "@opencode/client/promise"
 import type { PersistentPty } from "@opencode/schema/persistent-pty"
 import { Predicate } from "effect"
 
@@ -57,7 +57,7 @@ export type MockPersistentPtyUpdate = {
   title?: string | null
 }
 
-// Published on rename; not yet part of `OpenCodeEvent`.
+// Published on rename; not yet part of `CyberCodeEvent`.
 export type MockPersistentPtyUpdated = {
   id: string
   created: number
@@ -65,7 +65,7 @@ export type MockPersistentPtyUpdated = {
   data: { sessionID: string; terminal: MockPersistentPtyInfo }
 }
 
-export type MockServerEvent = OpenCodeEvent | MockPersistentPtyUpdated
+export type MockServerEvent = CyberCodeEvent | MockPersistentPtyUpdated
 
 // The JSON text frames the server sends; output travels as binary frames.
 export type MockPersistentPtyMessage =

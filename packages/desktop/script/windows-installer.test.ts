@@ -9,7 +9,7 @@ const windows = test.skipIf(process.platform !== "win32")
 const payloadHash = "0123456789ABCDEF0123456789ABCDEF"
 
 // The installer clears the uninstall entry of an install it moves; the tests point it at their own key.
-const uninstallKey = "Software\\OpenCodeInstallerTest"
+const uninstallKey = "Software\\CyberCodeInstallerTest"
 
 async function harness() {
   const { getMakeNsisPath, getNsisPluginsPath } = await import("app-builder-lib/out/toolsets/windows")
@@ -55,12 +55,12 @@ LoadLanguageFile "\${NSISDIR}\\Contrib\\Language files\\English.nlf"
 LangString appRunning \${LANG_ENGLISH} "running"
 LangString appClosing \${LANG_ENGLISH} "closing"
 LangString appCannotBeClosed \${LANG_ENGLISH} "cannot close"
-!define APP_EXECUTABLE_FILENAME "OpenCode.exe"
+!define APP_EXECUTABLE_FILENAME "CyberCode.exe"
 !define APP_ID "ai.opencode.desktop"
 !define APP_FILENAME "@opencodedesktop"
-!define UNINSTALL_FILENAME "Uninstall OpenCode.exe"
+!define UNINSTALL_FILENAME "Uninstall CyberCode.exe"
 !define UNINSTALL_REGISTRY_KEY "${uninstallKey}"
-!define SHORTCUT_NAME "OpenCode Installer Test"
+!define SHORTCUT_NAME "CyberCode Installer Test"
 !define APP_64 "${path.join(dir, "app.7z")}"
 !define APP_64_HASH "${payloadHash}"
 !define APP_64_UNPACKED_SIZE ${unpackedSize}
@@ -134,28 +134,28 @@ const stagedCases = [
   {
     name: "moves the staged app into the emptied install directory",
     installed: [],
-    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["OpenCode.exe", "resources/app.asar"] },
+    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["CyberCode.exe", "resources/app.asar"] },
     moved: true,
-    expected: ["OpenCode.exe", "resources/app.asar"],
+    expected: ["CyberCode.exe", "resources/app.asar"],
   },
   {
     name: "keeps an install directory that still holds files",
     installed: ["locked.dll"],
-    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["OpenCode.exe"] },
+    staged: { [`update-${payloadHash.slice(0, 16)}`]: ["CyberCode.exe"] },
     moved: false,
     expected: ["locked.dll"],
   },
   {
     name: "discards an update staged from another payload",
     installed: [],
-    staged: { "update-FEDCBA9876543210": ["OpenCode.exe"] },
+    staged: { "update-FEDCBA9876543210": ["CyberCode.exe"] },
     moved: false,
     expected: [],
   },
   {
     name: "discards staging that never finished",
     installed: [],
-    staged: { staging: ["OpenCode.exe"] },
+    staged: { staging: ["CyberCode.exe"] },
     moved: false,
     expected: [],
   },
@@ -282,7 +282,7 @@ windows(
     const payload = path.join(installer.dir, "payload")
 
     try {
-      await Bun.write(path.join(payload, "OpenCode.exe"), "new")
+      await Bun.write(path.join(payload, "CyberCode.exe"), "new")
       await Bun.write(path.join(payload, "resources/app.asar"), "new")
 
       // Git Bash puts GNU tar first on PATH in CI, and only Windows' bsdtar writes 7z.
@@ -297,7 +297,7 @@ windows(
         "7zip:compression=store",
         "-C",
         payload,
-        "OpenCode.exe",
+        "CyberCode.exe",
         "resources",
       ])
 
@@ -314,10 +314,10 @@ windows(
       for (const item of stageCases) {
         const root = path.join(installer.dir, item.name.replaceAll(" ", "-"))
         const install = path.join(root, item.install)
-        await Bun.write(path.join(install, "OpenCode.exe"), "old")
+        await Bun.write(path.join(install, "CyberCode.exe"), "old")
         await Promise.all(
           Object.entries(item.staged).map(([name, content]) =>
-            Bun.write(path.join(root, name, "OpenCode.exe"), content),
+            Bun.write(path.join(root, name, "CyberCode.exe"), content),
           ),
         )
 
@@ -329,7 +329,7 @@ windows(
         )
 
         for (const [name, content] of Object.entries(item.expected))
-          expect(await Bun.file(path.join(root, name, "OpenCode.exe")).text(), item.name).toBe(content)
+          expect(await Bun.file(path.join(root, name, "CyberCode.exe")).text(), item.name).toBe(content)
       }
     } finally {
       await installer.run(["reg.exe", "delete", `HKCU\\${uninstallKey}`, "/f"])
@@ -354,20 +354,20 @@ const directoryCases = [
     name: "leaving the shared directory keeps the other channels",
     from: "@opencodedesktop",
     shared: [
-      "OpenCode.exe",
-      "Uninstall OpenCode.exe",
-      "OpenCode Beta.exe",
-      "Uninstall OpenCode Beta.exe",
+      "CyberCode.exe",
+      "Uninstall CyberCode.exe",
+      "CyberCode Beta.exe",
+      "Uninstall CyberCode Beta.exe",
       "resources/app.asar",
     ],
     expected: "ai.opencode.desktop",
-    left: ["OpenCode Beta.exe", "Uninstall OpenCode Beta.exe", "resources/app.asar"],
+    left: ["CyberCode Beta.exe", "Uninstall CyberCode Beta.exe", "resources/app.asar"],
     uninstallKept: false,
   },
   {
     name: "the last channel removes the shared directory",
     from: "@opencodedesktop",
-    shared: ["OpenCode.exe", "Uninstall OpenCode.exe", "resources/app.asar"],
+    shared: ["CyberCode.exe", "Uninstall CyberCode.exe", "resources/app.asar"],
     expected: "ai.opencode.desktop",
     left: undefined,
     uninstallKept: false,
@@ -375,9 +375,9 @@ const directoryCases = [
   {
     name: "an install elsewhere stays where it is",
     from: "custom",
-    shared: ["OpenCode.exe", "Uninstall OpenCode.exe"],
+    shared: ["CyberCode.exe", "Uninstall CyberCode.exe"],
     expected: "custom",
-    left: ["OpenCode.exe", "Uninstall OpenCode.exe"],
+    left: ["CyberCode.exe", "Uninstall CyberCode.exe"],
     uninstallKept: true,
   },
 ]
@@ -541,16 +541,16 @@ windows(
           `OutFile "${instExe}"`,
           `InstallDir "${path.join(installer.dir, "app")}"`,
           "!define ONE_CLICK",
-          '!define PRODUCT_NAME "OpenCode"',
-          '!define PRODUCT_FILENAME "OpenCode"',
+          '!define PRODUCT_NAME "CyberCode"',
+          '!define PRODUCT_FILENAME "CyberCode"',
           '!define VERSION "2.0.0"',
           '!define APP_ID "ai.opencode.desktop.progress-test"',
           '!define APP_FILENAME "opencode-progress-test"',
-          '!define SHORTCUT_NAME "OpenCode Progress Test"',
+          '!define SHORTCUT_NAME "CyberCode Progress Test"',
           `!define INSTALL_REGISTRY_KEY "${uninstallKey}"`,
           `!define UNINSTALL_REGISTRY_KEY "${uninstallKey}"`,
           '!define UNINSTALL_APP_KEY "opencode-progress-test"',
-          '!define UNINSTALL_DISPLAY_NAME "OpenCode Progress Test"',
+          '!define UNINSTALL_DISPLAY_NAME "CyberCode Progress Test"',
           `!define UNINSTALLER_OUT_FILE "${uninstExe}"`,
           '!define APP_GUID "opencode-progress-test"',
           `!define APP_64 "${dummyPayload}"`,

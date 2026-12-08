@@ -145,10 +145,10 @@ export function Header(props: { githubStars: string; links?: readonly HeaderLink
             data-slot="header-button"
             data-variant="contrast"
             href="https://opencode.ai/"
-            aria-label={i18n.t("header.tryOpenCode")}
+            aria-label={i18n.t("header.tryCyberCode")}
           >
-            <strong data-slot="label">{i18n.t("header.tryOpenCode")}</strong>
-            <strong data-slot="label-short">{i18n.t("header.tryOpenCodeShort")}</strong>
+            <strong data-slot="label">{i18n.t("header.tryCyberCode")}</strong>
+            <strong data-slot="label-short">{i18n.t("header.tryCyberCodeShort")}</strong>
           </a>
           <a
             data-slot="github-mark"
@@ -192,7 +192,7 @@ export function Header(props: { githubStars: string; links?: readonly HeaderLink
   )
 }
 
-function OpenCodeMark() {
+function CyberCodeMark() {
   return (
     <svg data-slot="opencode-mark" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
       <path d="M40 40H0V0H40V40Z" fill="var(--stats-logo-bg)" />
@@ -244,7 +244,7 @@ export function Footer(props: {
       <Show when={bridge()}>{(link) => <SectionBridge label={link().label} href={link().href} />}</Show>
       <div data-slot="footer-grid">
         <a data-slot="footer-mark" href="https://opencode.ai" aria-label={i18n.t("footer.homeAria")}>
-          <OpenCodeMark />
+          <CyberCodeMark />
         </a>
         <FooterColumn title={i18n.t("footer.modelData")} links={modelStats} localHref={localHref} />
         <FooterColumn title={i18n.t("footer.legal")} links={legal} localHref={localHref} />

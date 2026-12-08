@@ -61,6 +61,7 @@ import { errorMessage } from "../../util/error"
 import { createColors, createFrames } from "../../ui/spinner"
 import { useDialog } from "../../ui/dialog"
 import { DialogIntegration } from "../dialog-integration"
+import { DialogVariant } from "../dialog-variant"
 import { useConnected } from "../use-connected"
 import { useToast } from "../../ui/toast"
 import { createFadeIn } from "../../util/signal"
@@ -1698,6 +1699,7 @@ export function Prompt(props: PromptProps) {
     modelLabel: string
     providerLabel: string
     variant: string | undefined
+    turbo: boolean | undefined
   }>(
     (previous) => {
       const location = currentLocation.ref ?? data.location.default()
@@ -1717,6 +1719,7 @@ export function Prompt(props: PromptProps) {
         modelLabel: model.model,
         providerLabel: model.provider,
         variant: local.model.variant.current(),
+        turbo: local.model.turbo.enabled(),
       }
     },
     {
@@ -1725,9 +1728,10 @@ export function Prompt(props: PromptProps) {
       modelLabel: local.model.parsed().model,
       providerLabel: local.model.parsed().provider,
       variant: undefined,
+      turbo: undefined,
     },
   )
-  // What the workspace's limits leave for the selected model, once it is running low. Only OpenCode Console limits
+  // What the workspace's limits leave for the selected model, once it is running low. Only CyberCode Console limits
   // models, so only a model it serves loads them.
   const limits = useUsageLimits()
   createEffect(() => {
@@ -1758,6 +1762,10 @@ export function Prompt(props: PromptProps) {
   )
   const variantMetaAlpha = createFadeIn(
     () => !!promptDisplay().agentLabel && store.mode === "normal" && !!promptDisplay().variant,
+    metadataAnimationsEnabled,
+  )
+  const turboMetaAlpha = createFadeIn(
+    () => !!promptDisplay().agentLabel && store.mode === "normal" && promptDisplay().turbo !== undefined,
     metadataAnimationsEnabled,
   )
   createEffect(() => {
@@ -2040,12 +2048,16 @@ export function Prompt(props: PromptProps) {
                 model={promptDisplay().modelLabel}
                 provider={promptDisplay().providerLabel}
                 variant={promptDisplay().variant}
+                turbo={promptDisplay().turbo}
+                onReasoning={() => dialog.replace(() => <DialogVariant />)}
+                onTurbo={() => local.model.turbo.toggle()}
                 limit={limit()}
                 muted={!!muted()}
                 highlight={highlight()}
                 agentAlpha={agentMetaAlpha()}
                 modelAlpha={modelMetaAlpha()}
                 variantAlpha={variantMetaAlpha()}
+                turboAlpha={turboMetaAlpha()}
               />
             </box>
           </box>

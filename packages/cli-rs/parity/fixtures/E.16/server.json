@@ -276,7 +276,7 @@
       },
       {
         "id": "opencode",
-        "name": "OpenCode",
+        "name": "CyberCode",
         "integrationID": "opencode",
         "activation": "auto",
         "package": "@ai-sdk/test"
@@ -331,12 +331,12 @@
     "/api/integration": [
       {
         "id": "opencode",
-        "name": "OpenCode Console",
+        "name": "CyberCode Console",
         "methods": [
           {
             "id": "device",
             "type": "oauth",
-            "label": "Sign in with OpenCode"
+            "label": "Sign in with CyberCode"
           }
         ],
         "connections": [

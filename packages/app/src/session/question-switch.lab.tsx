@@ -11,7 +11,7 @@ import { SessionPreview } from "./lab-model"
 import { SessionQuestionDockClassic } from "./requests/session-question-dock-classic"
 
 export default {
-  title: "OpenCode/Session/Question switch",
+  title: "CyberCode/Session/Question switch",
   id: "session-question-switch",
   component: SessionPreview,
   parameters: {

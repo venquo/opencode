@@ -1,6 +1,6 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@opencode/client"
+import { CyberCode } from "@opencode/client"
 import { Database } from "@opencode/core/database/database"
 import { Global } from "@opencode/util/global"
 import { Context, Effect, Logger, References } from "effect"
@@ -36,7 +36,7 @@ const boot = Effect.gen(function* () {
         })
         return { status: response.status, body: await response.text() }
       }),
-    api: OpenCode.make({
+    api: CyberCode.make({
       baseUrl: "http://opencode.local",
       fetch: Object.assign(
         (input: string | URL | Request, init?: RequestInit) => server.handler(new Request(input, init)),

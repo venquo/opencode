@@ -247,7 +247,7 @@ async function runSide(box: Sandbox, side: Side, label: string, scenario: SimSce
     const backendUrl = await waitFor(
       `${label} backend endpoint`,
       async () => {
-        const match = /opencode drive backend websocket: (ws:\/\/\S+)/.exec(await readText(log("server.stderr")))
+        const match = /cybercode drive backend websocket: (ws:\/\/\S+)/.exec(await readText(log("server.stderr")))
         return match?.[1] ?? false
       },
       60_000,
@@ -290,7 +290,7 @@ async function runSide(box: Sandbox, side: Side, label: string, scenario: SimSce
     const driveUrl = await waitFor(
       `${label} drive endpoint`,
       async () => {
-        const match = /opencode drive ui websocket: (ws:\/\/\S+)/.exec(await readText(log("client.stderr")))
+        const match = /cybercode drive ui websocket: (ws:\/\/\S+)/.exec(await readText(log("client.stderr")))
         return match?.[1] ?? false
       },
       60_000,

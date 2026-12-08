@@ -35,14 +35,14 @@ const credential = (id: string, label: string, status?: unknown) => ({
 const INTEGRATIONS = [
   {
     id: "opencode",
-    name: "OpenCode Console",
-    methods: [{ type: "oauth", id: "device", label: "Sign in with OpenCode" }],
+    name: "CyberCode Console",
+    methods: [{ type: "oauth", id: "device", label: "Sign in with CyberCode" }],
     connections: [credential("cred_work", "work"), credential("cred_home", "home")],
   },
-  // Hidden: OpenCode Go is listed only once a Go key is saved.
+  // Hidden: CyberCode Go is listed only once a Go key is saved.
   {
     id: "opencode-go",
-    name: "OpenCode Go",
+    name: "CyberCode Go",
     methods: [{ type: "key" }],
     connections: [{ type: "env", name: "OPENCODE_API_KEY" }],
   },
@@ -176,7 +176,7 @@ async function render(fixture: string, ready: (frame: string) => boolean, act?: 
   })
 }
 
-// Sorted: OpenCode Console, OpenAI, Anthropic, Claude Agent, GitHub Copilot (Popular); Acme, Zed (Services).
+// Sorted: CyberCode Console, OpenAI, Anthropic, Claude Agent, GitHub Copilot (Popular); Acme, Zed (Services).
 // The ready check also matches the list, which shows before `act` runs.
 const listed = (frame: string) => frame.includes("Connect an integration")
 const down = async (setup: Parameters<NonNullable<Act>>[0], count: number) => {

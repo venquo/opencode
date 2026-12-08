@@ -2,8 +2,9 @@ import type { Page } from "@playwright/test"
 import type { JsonValue, SessionMessageAssistant, SessionMessageInfo } from "@opencode/client/promise"
 import { base64Encode } from "@opencode/util/encode"
 import { createTwoFilesPatch } from "diff"
+import { Match } from "effect"
 import { SERVER, pageMessagesFrom } from "./app"
-import { mockOpenCodeServer, type MockServerConfig } from "./mock-server"
+import { mockCyberCodeServer, type MockServerConfig } from "./mock-server"
 
 // A long stress transcript: source (12 turns, links a child), target (72 mixed turns), and child (4 turns).
 
@@ -36,7 +37,7 @@ const targetID = "ses_smoke_target"
 
 const childID = "ses_smoke_child"
 
-const directory = "C:/OpenCode/SmokeProject"
+const directory = "C:/CyberCode/SmokeProject"
 
 const projectID = "proj_smoke_timeline"
 
@@ -51,9 +52,9 @@ type MessagePart =
       name: string
       state: {
         status: "completed"
-        input: Record<string, unknown>
+        input: Record<string, JsonValue>
         content: [{ type: "text"; text: string }]
-        metadata: Record<string, unknown>
+        metadata: Record<string, JsonValue>
       }
       time: { created: number; ran: number; completed: number }
     }
@@ -85,6 +86,7 @@ function userMessage(_sessionID: string, index: number, textLength: number, diff
     type: "user",
     time: { created: 1700000000000 + index * 10_000 },
     text: lorem(index, textLength),
+    // SAFETY: every diff this fixture builds is plain data that survives JSON.
     metadata: diffs.length ? { diffs: diffs as JsonValue } : undefined,
   }
 }
@@ -117,9 +119,7 @@ function messageContent(part: MessagePart): SessionMessageAssistant["content"][n
     return {
       type: "reasoning",
       text: part.text ?? "",
-      time: part.time
-        ? { created: part.time.start, ...(part.time.end === undefined ? {} : { completed: part.time.end }) }
-        : undefined,
+      time: part.time && { created: part.time.start, completed: part.time.end },
     }
 
   return {
@@ -129,9 +129,9 @@ function messageContent(part: MessagePart): SessionMessageAssistant["content"][n
     time: part.time,
     state: {
       status: "completed",
-      input: part.state.input as Record<string, JsonValue>,
+      input: part.state.input,
       content: part.state.content,
-      metadata: part.state.metadata as Record<string, JsonValue>,
+      metadata: part.state.metadata,
     },
   }
 }
@@ -164,9 +164,9 @@ function toolPart(
   index: number,
   partIndex: number,
   tool: string,
-  input: Record<string, unknown>,
+  input: Record<string, JsonValue>,
   outputLength = 160,
-  metadataOverride?: Record<string, unknown>,
+  metadataOverride?: Record<string, JsonValue>,
 ): MessagePart {
   const metadata =
     metadataOverride ??
@@ -216,18 +216,23 @@ function fileDiff(file: string, seed: number) {
   const lines = seed % 12 === 0 ? 300 : seed % 8 === 0 ? 2 : 38
   const before = code(seed, lines, seed % 10 === 0 ? 280 : 32)
 
-  const after =
-    lines === 2
-      ? before.replace("value1", "updatedValue1")
-      : lines === 300
-        ? code(seed + 1, lines, seed % 10 === 0 ? 280 : 32)
-        : before.replace("value4", "updatedValue4").replace("value20", "updatedValue20")
+  const after = Match.value(lines).pipe(
+    Match.when(2, () => before.replace("value1", "updatedValue1")),
+    Match.when(300, () => code(seed + 1, lines, seed % 10 === 0 ? 280 : 32)),
+    Match.orElse(() => before.replace("value4", "updatedValue4").replace("value20", "updatedValue20")),
+  )
+
+  const changedLines = Match.value(lines).pipe(
+    Match.when(300, () => 300),
+    Match.when(2, () => 1),
+    Match.orElse(() => 2),
+  )
 
   return {
     file,
     status: "modified" as const,
-    additions: lines === 300 ? 300 : lines === 2 ? 1 : 2,
-    deletions: lines === 300 ? 300 : lines === 2 ? 1 : 2,
+    additions: changedLines,
+    deletions: changedLines,
     patch: createTwoFilesPatch(`a/${file}`, `b/${file}`, before, after),
   }
 }
@@ -327,11 +332,11 @@ const childMessages = Array.from({ length: 4 }, (_, index) => [
   assistantMessage(childID, index + 2000, id("msg_user", index + 2000), [textPart(index + 2000, 0, 240)]),
 ]).flat()
 
-const messages: Record<string, SessionMessageInfo[]> = {
-  [sourceID]: sourceMessages,
-  [targetID]: targetMessages,
-  [childID]: childMessages,
-}
+const messages = Object.fromEntries([
+  [sourceID, sourceMessages],
+  [targetID, targetMessages],
+  [childID, childMessages],
+] as const)
 
 export const fixture = {
   directory,
@@ -348,7 +353,7 @@ export const fixture = {
     all: [
       {
         id: "opencode",
-        name: "OpenCode",
+        name: "CyberCode",
         models: { "claude-opus-4-6": { id: "claude-opus-4-6", name: "Claude Opus 4.6", limit: { context: 200_000 } } },
       },
     ],
@@ -434,7 +439,7 @@ export async function installTimelineSettings(page: Page) {
 
 // Each call serves its own copies of the sessions, so creates and renames never leak into other tests.
 export function mockStressTimeline(page: Page, input: Partial<MockServerConfig> = {}) {
-  return mockOpenCodeServer(page, {
+  return mockCyberCodeServer(page, {
     sessions: fixture.sessions.map((item) => ({ ...item })),
     provider: fixture.provider,
     directory: fixture.directory,

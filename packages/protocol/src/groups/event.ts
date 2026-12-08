@@ -87,8 +87,8 @@ export const makeEventGroup = <const Definitions extends ReadonlyArray<Definitio
 
 const event = make(EventManifest.ServerDefinitions)
 export const EventGroup = event.group
-export const OpenCodeEvent = event.schema
-export type OpenCodeEvent = typeof OpenCodeEvent.Type
-export type OpenCodeEventEncoded = typeof OpenCodeEvent.Encoded
-export const isOpenCodeEvent = (event: { readonly type: string }): event is OpenCodeEvent =>
+export const CyberCodeEvent = event.schema
+export type CyberCodeEvent = typeof CyberCodeEvent.Type
+export type CyberCodeEventEncoded = typeof CyberCodeEvent.Encoded
+export const isCyberCodeEvent = (event: { readonly type: string }): event is CyberCodeEvent =>
   event.type === "server.connected" || EventManifest.isServer(event) || event.type.startsWith("rpc.")

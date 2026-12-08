@@ -23,8 +23,8 @@ stilguide for oversættere. Hold den engelske kolonne uændret, og tilføj nye t
 
 ## Behold på engelsk
 
-- Produkt- og firmanavne: OpenCode, opencode (binær/kommando), OpenCode Models, Zen, Go, Go Plus,
-  Go Teams, OpenCode Console, Console, Desktop, OpenCode Desktop, Anomaly.
+- Produkt- og firmanavne: CyberCode, opencode (binær/kommando), CyberCode Models, Zen, Go, Go Plus,
+  Go Teams, CyberCode Console, Console, Desktop, CyberCode Desktop, Anomaly.
 - Rolleordene agent og subagent, også i sammensætninger som kodningsagent og agentisk kodning.
 - Udbyder-, model-, app- og værktøjsnavne: Anthropic, Claude, Claude Code, OpenAI, Codex, GitHub,
   GitHub Copilot, Cursor, Zed, Neovim, VS Code, Docker, WSL, Cloudflare, Stripe, Slack, Figma, osv.

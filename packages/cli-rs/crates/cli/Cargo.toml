@@ -1,6 +1,6 @@
 [package]
 name = "opencode-cli"
-description = "The opencode-native binary."
+description = "The CyberCode native binary."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

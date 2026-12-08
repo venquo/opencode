@@ -73,7 +73,7 @@ export const layer = Layer.effect(
         )
 
     // Where an engine's sessions start: its provider with the server's key or, for GPT-Live without an OpenAI key,
-    // OpenCode's hosted GPT-Live with the server's OpenCode Console connection, whose sign-in works as well as a key.
+    // CyberCode's hosted GPT-Live with the server's CyberCode Console connection, whose sign-in works as well as a key.
     const source = Effect.fnUntraced(function* (engine: RealtimeEngine) {
       const connection = yield* findConnection(engine.provider)
       if (connection) return { provider: engine.provider, connection }
@@ -169,12 +169,12 @@ export const node = makeLocationNode({
   deps: [Integration.node, Model.node, ModelsDev.node, requestExecutor],
 })
 
-/** OpenCode hosts GPT-Live on its OpenAI account, billed to the workspace whose credential starts a session. */
+/** CyberCode hosts GPT-Live on its OpenAI account, billed to the workspace whose credential starts a session. */
 const openCodeLive = { provider: "opencode" } as const
 
 /**
- * What a credential starts a session with: a provider's API key on its own API, or an OpenCode Console API key or
- * account sign-in on OpenCode's hosted GPT-Live, at the model's URL, for the workspace the sign-in chose.
+ * What a credential starts a session with: a provider's API key on its own API, or a CyberCode Console API key or
+ * account sign-in on CyberCode's hosted GPT-Live, at the model's URL, for the workspace the sign-in chose.
  */
 const sessionAccess = (provider: string, credential: Credential.Value, model: Model.Info | undefined) => {
   if (provider !== openCodeLive.provider)
@@ -190,7 +190,7 @@ const sessionAccess = (provider: string, credential: Credential.Value, model: Mo
 }
 
 const missingLiveKeyMessage =
-  "GPT-Live needs an OpenAI API key (a stored key or OPENAI_API_KEY) or an OpenCode Console connection on the server. ChatGPT sign-in can't start voice sessions."
+  "GPT-Live needs an OpenAI API key (a stored key or OPENAI_API_KEY) or a CyberCode Console connection on the server. ChatGPT sign-in can't start voice sessions."
 
 const missingKeyMessage = {
   openai:

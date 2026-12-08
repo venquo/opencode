@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
-import type { OpenCodeEvent, SessionMessageInfo, WorktreeDirectory } from "@opencode/client/promise"
+import type { CyberCodeEvent, SessionMessageInfo, WorktreeDirectory } from "@opencode/client/promise"
 import { timelinePresets } from "@opencode/session-ui/timeline/detail"
 import { draftHref, expectPath, holdRoute, NO_PROVIDER, project, provider, seed, sessionHref, T0 } from "../utils/app"
-import { mockOpenCodeServer } from "../utils/mock-server"
+import { mockCyberCodeServer } from "../utils/mock-server"
 import {
   newSessionBaseBranch,
   newSessionLocation,
@@ -13,9 +13,9 @@ import {
   type WorkspaceInput,
 } from "../utils/workspace"
 
-const directory = "C:/OpenCode/WorkspacePending"
+const directory = "C:/CyberCode/WorkspacePending"
 
-const workspace = "C:/OpenCode/pending-workspace"
+const workspace = "C:/CyberCode/pending-workspace"
 
 const projectID = "proj_workspace_pending"
 
@@ -62,7 +62,7 @@ test("new-session project picker and provider tip show keyboard focus", async ({
 const tabLink = (page: Page, sessionID: string) =>
   page.locator(`[data-titlebar-tab-link][href="${sessionHref(sessionID)}"]`)
 
-// A draft on the local project (C:/OpenCode/WorkspacePending) beside one other session tab.
+// A draft on the local project (C:/CyberCode/WorkspacePending) beside one other session tab.
 const pendingDraft = {
   name: "WorkspacePending",
   draftID,
@@ -82,12 +82,12 @@ test.use({
 })
 
 test("the location shortcuts choose worktrees from every state and keep cycling", async ({ page }) => {
-  const existing = "C:/OpenCode/LocationShortcut/.worktrees/quiet-river"
+  const existing = "C:/CyberCode/LocationShortcut/.worktrees/quiet-river"
 
   const view = await openDraft(page, {
     name: "LocationShortcut",
     vcs: (directory) => ({ current: directory === existing ? undefined : "dev", default: "main" }),
-    worktrees: () => [{ directory: "C:/OpenCode/LocationShortcut" }, { directory: existing, strategy: "git" }],
+    worktrees: () => [{ directory: "C:/CyberCode/LocationShortcut" }, { directory: existing, strategy: "git" }],
   })
 
   const modifier = await page.evaluate(() => (/Mac/i.test(navigator.platform) ? "Meta" : "Control"))
@@ -122,7 +122,7 @@ test("the location shortcuts choose worktrees from every state and keep cycling"
   await expect(worktree).toHaveText("No branch")
   await view.editor.press(`${modifier}+Alt+KeyO`)
   await expect(search).toBeFocused()
-  await page.getByRole("option", { name: /LocationShortcut dev C:\/OpenCode\/LocationShortcut$/ }).click()
+  await page.getByRole("option", { name: /LocationShortcut dev C:\/CyberCode\/LocationShortcut$/ }).click()
   await expect(view.editor).toBeFocused()
   await view.editor.press(cycle)
   await expect(base).toHaveText("from dev")
@@ -134,7 +134,7 @@ test("the location shortcuts choose worktrees from every state and keep cycling"
 })
 
 test("the main checkout shows its branch and is targeted when the draft opened in a worktree", async ({ page }) => {
-  const root = "C:/OpenCode/LocalFromWorktree"
+  const root = "C:/CyberCode/LocalFromWorktree"
 
   const worktree = `${root}/.worktrees/quiet-river`
 
@@ -260,7 +260,7 @@ test("the worktree picker shortcut is disabled for non-Git projects", async ({ p
 })
 
 test("picker scrollbars overlay full-width rows and support dragging", async ({ page }) => {
-  const root = "C:/OpenCode/OverlayMenus"
+  const root = "C:/CyberCode/OverlayMenus"
 
   await openDraft(page, {
     name: "OverlayMenus",
@@ -412,13 +412,13 @@ test("a new worktree uses the base branch chosen in the draft", async ({ page })
 })
 
 test("the checkout branch opens the current project's worktree step", async ({ page }) => {
-  const existing = "C:/OpenCode/BranchWorktrees/.worktrees/quiet-river"
+  const existing = "C:/CyberCode/BranchWorktrees/.worktrees/quiet-river"
 
   const view = await openDraft(page, {
     name: "BranchWorktrees",
     project: { name: "Custom project" },
     vcs: (directory) => ({ current: directory === existing ? "quiet-river-branch" : "dev", default: "main" }),
-    worktrees: () => [{ directory: "C:/OpenCode/BranchWorktrees" }, { directory: existing, strategy: "git" }],
+    worktrees: () => [{ directory: "C:/CyberCode/BranchWorktrees" }, { directory: existing, strategy: "git" }],
   })
 
   const screen = page.locator('[data-component="new-session"]')
@@ -433,7 +433,7 @@ test("the checkout branch opens the current project's worktree step", async ({ p
 
   const selected = dialog.getByRole("option", { selected: true })
 
-  const main = /Custom project dev C:\/OpenCode\/BranchWorktrees$/
+  const main = /Custom project dev C:\/CyberCode\/BranchWorktrees$/
 
   const create = dialog.getByRole("option", { name: /^New worktree/ })
 
@@ -1242,7 +1242,7 @@ test("executes a selected slash command after creating its worktree", async ({ p
       },
     ])
   // The server owns command expansion; the client receives the expanded inbox item.
-  // SAFETY: the fixture event matches the generated OpenCodeEvent shape for its type.
+  // SAFETY: the fixture event matches the generated CyberCodeEvent shape for its type.
   await mock.push([
     {
       id: "evt_workspace_review",
@@ -1254,7 +1254,7 @@ test("executes a selected slash command after creating its worktree", async ({ p
         inboxID: "msg_workspace_review",
         item: { type: "user", payload: { text: expanded }, delivery: "steer" },
       },
-    } as OpenCodeEvent,
+    } as CyberCodeEvent,
   ])
   await expect(pending.shimmer).toHaveCount(0)
   await expect(page.locator('[data-slot="user-message-text"]')).toHaveText(expanded)
@@ -1277,7 +1277,7 @@ test("the location dialog separates added projects from server projects and tags
 
     if (url.origin === apollo && url.pathname === "/api/fs/list") files.push(url.pathname)
   })
-  await mockOpenCodeServer(page, {
+  await mockCyberCodeServer(page, {
     server: apollo,
     directory: remote.worktree,
     project: remote,
@@ -1479,7 +1479,7 @@ for (const binding of ["mod+alt+p", "none"]) {
   })
 }
 
-const accentRoot = "C:/OpenCode/WorkspaceAccent"
+const accentRoot = "C:/CyberCode/WorkspaceAccent"
 
 const accentWorkspace = `${accentRoot}/.worktrees/feature`
 
@@ -1548,7 +1548,7 @@ for (const row of [
       (response) => new URL(response.url()).pathname === "/api/worktree" && response.request().method() === "GET",
     )
 
-    // SAFETY: the fixture event matches the generated OpenCodeEvent shape for its type.
+    // SAFETY: the fixture event matches the generated CyberCodeEvent shape for its type.
     await view.push([
       {
         id: "evt_accent_inventory",
@@ -1556,12 +1556,12 @@ for (const row of [
         type: "worktree.updated",
         data: { projectID: "proj_workspaceaccent" },
       },
-    ] as OpenCodeEvent[])
+    ] as CyberCodeEvent[])
     expect((await refreshed).ok()).toBe(true)
     await expect(page).toHaveURL(url)
     await expect(view.editor).toHaveText("Inspect this fixture workspace.")
     await expectBackground(send, "icon-button-contrast")
-    // SAFETY: the fixture event matches the generated OpenCodeEvent shape for its type.
+    // SAFETY: the fixture event matches the generated CyberCodeEvent shape for its type.
     await view.push([
       {
         id: "evt_accent_running",
@@ -1570,7 +1570,7 @@ for (const row of [
         durable: { aggregateID: "ses_workspace_accent", seq: 1, version: 1 },
         data: { sessionID: "ses_workspace_accent" },
       },
-    ] as OpenCodeEvent[])
+    ] as CyberCodeEvent[])
     await view.editor.fill("")
     const stop = composer.getByRole("button", { name: "Stop", exact: true })
     await expect(stop).toBeEnabled()
@@ -1579,7 +1579,7 @@ for (const row of [
 }
 
 function renamed(sessionID: string) {
-  // SAFETY: the fixture event matches the generated OpenCodeEvent shape for its type.
+  // SAFETY: the fixture event matches the generated CyberCodeEvent shape for its type.
   return {
     id: "evt_generated_title",
     type: "session.renamed",
@@ -1587,7 +1587,7 @@ function renamed(sessionID: string) {
     location: { directory: workspace },
     durable: { aggregateID: sessionID, seq: 1, version: 1 },
     data: { sessionID, title: "Generated session title" },
-  } as OpenCodeEvent
+  } as CyberCodeEvent
 }
 
 async function draftFollowUp(page: Page) {

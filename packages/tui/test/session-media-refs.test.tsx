@@ -118,7 +118,7 @@ async function openSession(server: {
       const [, id, rest] = /^\/api\/(?:experimental\/)?session\/([^/]+)(.*)$/.exec(url.pathname) ?? []
       const info = [{ ...session, revert: server.revert }, forked].find((item) => item.id === id)
       if (rest === "/message") {
-        capabilities.set(url.pathname, request.headers.get("x-opencode-capabilities"))
+        capabilities.set(url.pathname, request.headers.get("x-cybercode-capabilities"))
         return json({
           data: id === session.id ? (server.messages ?? messages) : id === forked.id ? forkedMessages : [],
           cursor: {},

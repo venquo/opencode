@@ -174,7 +174,7 @@ opencode features that do not work, or work differently, with Claude Agent model
 
 Claude Code features that opencode has no version of.
 
-- Claude plan usage: `/usage`, the options shown at a limit, auto-continue when a limit resets, and buying extra usage. opencode's `/usage` shows OpenCode Console usage instead.
+- Claude plan usage: `/usage`, the options shown at a limit, auto-continue when a limit resets, and buying extra usage. opencode's `/usage` shows CyberCode Console usage instead.
 - Cloud features: cloud sessions and `/teleport`, scheduled tasks and `/autofix-pr`.
 - Agent teams and messaging between sessions.
 - `/loop`.

@@ -14,7 +14,7 @@ import { ArgsProvider } from "../../../tui/src/context/args"
 import { ClientProvider } from "../../../tui/src/context/client"
 import { DataProvider, useData } from "../../../tui/src/context/data"
 import { Keymap } from "../../../tui/src/context/keymap"
-import { LocalProvider } from "../../../tui/src/context/local"
+import { LocalProvider, useLocal } from "../../../tui/src/context/local"
 import { LocationProvider } from "../../../tui/src/context/location"
 import { PermissionProvider } from "../../../tui/src/context/permission"
 import { RouteProvider } from "../../../tui/src/context/route"
@@ -98,10 +98,13 @@ const calls = createFetch((url) => {
 
 function Probe(props: { open: () => JSX.Element }) {
   const data = useData()
+  const local = useLocal()
   const dialog = useDialog()
-  onMount(() => {
+  onMount(async () => {
     // The Rust home reads the same sessions into its store before the dialog opens.
     for (const item of mode === "open" ? recent : scoped) data.session.remember(item as never)
+    // Pins load from storage asynchronously and the list puts them first, so its first row depends on them.
+    for (let tries = 0; tries < 500 && !local.session.pinned().includes("ses_b"); tries++) await Bun.sleep(10)
     dialog.replace(props.open)
   })
   return null
